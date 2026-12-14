@@ -6,10 +6,10 @@ name = "siliconindex"
 version = "0.1.0"
 layer = "L3"
 engagement_tier = "internal"
-license_posture = "foss-commercial"
-license = "LicenseRef-PyCentric-Proprietary"
-visibility = "private"
+license_posture = "osi-permissive"
+license = "MIT"
+visibility = "public"
 
 [ai]
 free_models_allowed = true
-model_policy_note = "Proprietary commercial; owner approved free external models (2026-12-10)"
+model_policy_note = "FOSS (MIT); external free models allowed"

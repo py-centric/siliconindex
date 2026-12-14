@@ -2,7 +2,7 @@
 
 - **Origin**: `siliconindex.zip` (`sha256: a7bdb878de0c`)
 - **Category**: `future-salvage` (`status = "future-stash"`, `disposition = "standalone"` with L2 salvage)
-- **License Posture**: `proprietary-commercial`
+- **License Posture**: `osi-permissive` (`MIT`)
 
 ## Architectural Overview
 
