@@ -1,0 +1,72 @@
+:root {
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface-alt: #eaf1ef;
+  --text: #0f1f1d;
+  --muted: #4b625f;
+  --border: #cddbd8;
+  --accent: #0f766e;
+  --accent-soft: #ccfbf1;
+  --accent-fg: #ffffff;
+  --ok: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+}
+:root[data-theme="dark"] {
+  --bg: #081312;
+  --surface: #102120;
+  --surface-alt: #162e2c;
+  --text: #e6f4f2;
+  --muted: #98b8b4;
+  --border: #234643;
+  --accent: #2dd4bf;
+  --accent-soft: #133c38;
+  --accent-fg: #041c1a;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+}
+.si-header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem; }
+.si-header-inner { max-width: 1480px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.si-brand { display: flex; align-items: center; gap: 0.75rem; }
+.si-logo { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-weight: 800; letter-spacing: 0.04em; }
+.si-title { margin: 0; font-size: 1.25rem; }
+.si-subtitle { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.si-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.si-select, .si-input { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.75rem; }
+.si-main { max-width: 1480px; width: 100%; margin: 1.5rem auto; padding: 0 1.5rem 2.5rem; display: grid; gap: 1.25rem; }
+.si-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.25rem; box-shadow: 0 4px 18px rgba(15, 31, 29, 0.05); }
+.kpi-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.kpi-val { font-size: 1.6rem; font-weight: 800; margin-top: 0.25rem; color: var(--accent); }
+.kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+.si-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.25rem; }
+@media (max-width: 900px) { .si-grid { grid-template-columns: 1fr; } }
+.si-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.si-tab { padding: 0.45rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer; font-weight: 600; }
+.si-tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.si-list { display: grid; gap: 0.75rem; }
+.si-item { border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; background: var(--surface-alt); display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.si-item h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+.si-meta { font-size: 0.82rem; color: var(--muted); }
+.si-price { font-weight: 800; font-size: 1.05rem; text-align: right; white-space: nowrap; }
+.si-btn { padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); cursor: pointer; font-weight: 600; }
+.si-btn-ghost { background: transparent; color: var(--accent); }
+.si-badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+.si-pill-ok { color: var(--ok); font-weight: 700; }
+.si-pill-warn { color: var(--warn); font-weight: 700; }
+.si-pill-danger { color: var(--danger); font-weight: 700; }
+.si-slot-row { display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--border); gap: 0.75rem; }
+
+html[data-calm="true"],
+html[data-calm="true"] *,
+html[data-calm="true"] *::before,
+html[data-calm="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-calm="true"] {
+  filter: saturate(0.72) contrast(0.95);
+}
