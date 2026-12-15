@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { applyComponentToBuild, calculateBuildTotalCostWithTax, searchBuilderComponents } from './builderCostAndSearch.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import {
+  applyComponentToBuild,
+  calculateBuildTotalCostWithTax,
+  searchBuilderComponents,
+} from './builderCostAndSearch';
 
 const SAMPLE_BUILD = {
   name: 'AM5 4K Flagship',
@@ -22,11 +26,11 @@ test('calculateBuildTotalCostWithTax sums lowest retailer prices and computes US
     'US-OR'
   );
   assert.equal(reportOr.installedSlotCount, 6);
-  assert.ok(reportOr.subtotalCents > 0n);
-  assert.equal(reportOr.estimatedTaxCents, 0n);
-  assert.equal(reportOr.grandTotalCents, reportOr.subtotalCents);
-  assert.ok(reportOr.msrpSavingsCents > 0n);
-  assert.ok(reportOr.retailerArbitrageSavingsCents > 0n);
+  assert.ok(reportOr.subtotalUsd > 0);
+  assert.equal(reportOr.estimatedTaxUsd, 0);
+  assert.equal(reportOr.grandTotalUsd, reportOr.subtotalUsd);
+  assert.ok(reportOr.msrpSavingsUsd > 0);
+  assert.ok(reportOr.retailerArbitrageSavingsUsd > 0);
 
   // High-tax California profile (9.5% sales tax)
   const reportCa = calculateBuildTotalCostWithTax(
@@ -36,8 +40,8 @@ test('calculateBuildTotalCostWithTax sums lowest retailer prices and computes US
     'US-CA'
   );
   assert.equal(reportCa.activeTaxRatePct, 9.5);
-  assert.equal(reportCa.estimatedTaxCents, (reportOr.subtotalCents * 950n + 5_000n) / 10_000n);
-  assert.equal(reportCa.grandTotalCents, reportOr.subtotalCents + reportCa.estimatedTaxCents);
+  assert.equal(reportCa.estimatedTaxUsd, Math.round(reportOr.subtotalUsd * 0.095));
+  assert.equal(reportCa.grandTotalUsd, reportOr.subtotalUsd + reportCa.estimatedTaxUsd);
 
   // Regional comparison covers all 5 global regions (US, ZA, GB, EU, AU)
   assert.equal(reportCa.regionalTaxImpacts.length, 5);
@@ -67,7 +71,7 @@ test('searchBuilderComponents matches by component name, type, and technical spe
   const ryzen7Match = searchBuilderComponents('9800X3D', INITIAL_CATALOGUE, SAMPLE_BUILD)[0];
   assert.ok(ryzen7Match);
   assert.equal(ryzen7Match.product.id, 'cpu-ryzen-7-9800x3d');
-  assert.ok(ryzen7Match.priceDeltaCents < 0n); // 9800X3D is cheaper than 9950X3D
+  assert.ok(ryzen7Match.priceDeltaUsd < 0); // 9800X3D is cheaper than 9950X3D
   assert.ok(ryzen7Match.wattageDelta < 0); // 120W vs 170W
 
   // 4. Verify applyComponentToBuild replaces the targeted slot cleanly

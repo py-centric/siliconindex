@@ -1,17 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { analyzePcBuild, classifyBuildTier } from './compatibility.ts';
-import { buildShareableBuildUrl, hasShareableBuildParams, parseShareableBuildUrl } from './buildShare.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import { analyzePcBuild, classifyBuildTier } from './compatibility';
+import {
+  buildShareableBuildUrl,
+  hasShareableBuildParams,
+  parseShareableBuildUrl,
+} from './buildShare';
 
 test('classifyBuildTier assigns Incomplete, Budget, Mid-Range, Enthusiast, and Extreme based on combined MSRP', () => {
-  assert.equal(classifyBuildTier(250_000n, 5).tier, 'Incomplete');
-  assert.equal(classifyBuildTier(250_000n, 5).isFinished, false);
+  assert.equal(classifyBuildTier(2500, 5).tier, 'Incomplete');
+  assert.equal(classifyBuildTier(2500, 5).isFinished, false);
 
-  assert.equal(classifyBuildTier(135_000n, 6).tier, 'Budget');
-  assert.equal(classifyBuildTier(190_400n, 6).tier, 'Mid-Range');
-  assert.equal(classifyBuildTier(275_000n, 6).tier, 'Enthusiast');
-  assert.equal(classifyBuildTier(369_400n, 6).tier, 'Extreme');
+  assert.equal(classifyBuildTier(1350, 6).tier, 'Budget');
+  assert.equal(classifyBuildTier(1904, 6).tier, 'Mid-Range');
+  assert.equal(classifyBuildTier(2750, 6).tier, 'Enthusiast');
+  assert.equal(classifyBuildTier(3694, 6).tier, 'Extreme');
 });
 
 test('analyzePcBuild tags flagship AM5 build as Extreme and baseline build as Mid-Range', () => {
@@ -29,7 +33,7 @@ test('analyzePcBuild tags flagship AM5 build as Extreme and baseline build as Mi
   );
   assert.equal(flagship.tierInfo.isFinished, true);
   assert.equal(flagship.tierInfo.tier, 'Extreme');
-  assert.equal(flagship.combinedMsrpCents, 369_400n);
+  assert.equal(flagship.combinedMsrp, 3694);
 
   const baseline = analyzePcBuild(
     {
@@ -44,7 +48,7 @@ test('analyzePcBuild tags flagship AM5 build as Extreme and baseline build as Mi
     INITIAL_CATALOGUE
   );
   assert.equal(baseline.tierInfo.tier, 'Mid-Range');
-  assert.equal(baseline.combinedMsrpCents, 190_400n);
+  assert.equal(baseline.combinedMsrp, 1904);
 });
 
 test('buildShareableBuildUrl and parseShareableBuildUrl round-trip full PC build configurations', () => {

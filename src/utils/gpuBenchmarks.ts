@@ -1,6 +1,6 @@
-import type { BenchmarkEntry, HardwareProduct } from '../types/hardware.ts';
-import { getSpecValue } from './compatibility.ts';
-import { getBestOffer } from './pricing.ts';
+import { BenchmarkEntry, HardwareProduct } from '../types/hardware';
+import { getSpecValue } from './compatibility';
+import { getBestOffer } from './pricing';
 
 export type GpuResolutionTier = '1080p' | '1440p' | '4K';
 
@@ -61,7 +61,7 @@ export interface GpuScatterPoint {
   fpsPerWatt: number;
   fpsPer100Usd: number;
   vramGb: number;
-  priceUsdCents: bigint;
+  priceUsd: number;
   suiteSource: string;
   isDirectMeasurement: boolean;
 }
@@ -156,8 +156,7 @@ export function buildGpuScatterDataset(
       getSpecValue(product, 'GPU') ||
       'Modern GPU Architecture';
     const vramGb = product?.compatibility?.vramGb || (productName.includes('5090') ? 32 : 16);
-    const priceUsdCents = product ? getBestOffer(product).totalPriceCents : 99_900n;
-    const priceUsd = Number(priceUsdCents) / 100;
+    const priceUsd = product ? getBestOffer(product).totalPrice : 999;
     const formFactorLabel =
       product?.category === 'laptop' ? 'Mobile dGPU (125W-165W)' : 'Desktop PCIe 5.0 x16';
     const base4kFps = deriveBase4kFps(entry, product);
@@ -208,7 +207,7 @@ export function buildGpuScatterDataset(
         fpsPerWatt,
         fpsPer100Usd,
         vramGb,
-        priceUsdCents,
+        priceUsd,
         suiteSource: entry.suite,
         isDirectMeasurement: entry.unit === 'fps' && tier === '4K',
       });

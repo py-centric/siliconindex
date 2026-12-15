@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { getSimilarProducts, getTrendingProducts } from './recommendations.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import { getSimilarProducts, getTrendingProducts } from './recommendations';
 
 describe('recommendations utilities', () => {
   it('returns top trending products capped at requested limit with trend tags', () => {

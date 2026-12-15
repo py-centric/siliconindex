@@ -1,5 +1,13 @@
-import type { HardwareProduct, PcBuildSelection } from '../types/hardware.ts';
-import { calculatePowerEstimate, getSpecValue, parseCaseMaxCoolerHeightMm, parseCaseMaxSlotThickness, parseGpuSlotThickness, type OverclockPowerDeltas, type PowerEstimateSummary } from './compatibility.ts';
+import type { HardwareProduct, PcBuildSelection } from '../types/hardware';
+import {
+  calculatePowerEstimate,
+  getSpecValue,
+  parseCaseMaxCoolerHeightMm,
+  parseCaseMaxSlotThickness,
+  parseGpuSlotThickness,
+  type OverclockPowerDeltas,
+  type PowerEstimateSummary,
+} from './compatibility';
 
 export type CoolerProfileId =
   | 'stock-low-profile-95w'
@@ -490,7 +498,7 @@ export function evaluatePsu85Threshold(
       remainingTo100Watts,
       recommendedPsuWatts,
       severity: 'overload_critical',
-      headline: `CRITICAL PSU OVERLOAD: ${utilizationPct}% Load (${totalConsumptionWatts}W / ${psuCapacityWatts}W -- Exceeds 85% & 100% Limits)`,
+      headline: `CRITICAL PSU OVERLOAD: ${utilizationPct}% Load (${totalConsumptionWatts}W / ${psuCapacityWatts}W - Exceeds 85% & 100% Limits)`,
       warningMessage: `Active build consumption (${totalConsumptionWatts}W) exceeds 85% of your ${psuCapacityWatts}W PSU (${threshold85Watts}W safe ceiling) AND exceeds 100% rated capacity by ${deficitW}W. System will trigger Over-Current Protection (OCP) shutdowns. Upgrade to a ${recommendedPsuWatts}W+ PSU.`,
     };
   }

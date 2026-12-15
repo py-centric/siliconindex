@@ -2,17 +2,17 @@ import type {
   HardwareProduct,
   PcBuildSelection,
   RegionCode,
-} from '../types/hardware.ts';
-import type { BuildAnalysis } from './compatibility.ts';
-import { formatCurrency, getBestOffer } from './pricing.ts';
-import { getRegionConfig, localizeRetailerName } from './regions.ts';
+} from '../types/hardware';
+import type { BuildAnalysis } from './compatibility';
+import { formatCurrency, getBestOffer } from './pricing';
+import { getRegionConfig, localizeRetailerName } from './regions';
 
 export interface BuildExportRow {
   slotLabel: string;
   productName: string;
   keySpec: string;
   retailer: string;
-  priceCents: bigint;
+  priceUsd: number;
   formattedPrice: string;
 }
 
@@ -43,10 +43,10 @@ export function collectBuildExportRows(
       rows.push({
         slotLabel: slot.label,
         productName: 'Not selected',
-        keySpec: '--',
-        retailer: '--',
-        priceCents: 0n,
-        formattedPrice: '--',
+        keySpec: '-',
+        retailer: '-',
+        priceUsd: 0,
+        formattedPrice: '-',
       });
       continue;
     }
@@ -63,8 +63,8 @@ export function collectBuildExportRows(
       productName: part.name,
       keySpec,
       retailer: localRetailer,
-      priceCents: best.totalPriceCents,
-      formattedPrice: formatCurrency(best.totalPriceCents, region),
+      priceUsd: best.totalPrice,
+      formattedPrice: formatCurrency(best.totalPrice, region),
     });
   }
 
@@ -95,14 +95,14 @@ export function generateBuildMarkdown(
   const rows = collectBuildExportRows(build, products, region);
   const verdict = getCompatibilityVerdictLabel(analysis.status);
   const buildTitle = build.name.trim() || 'Custom SiliconIndex Build';
-  const totalFormatted = formatCurrency(analysis.totalPriceCents, region);
-  const combinedMsrpFormatted = formatCurrency(analysis.combinedMsrpCents, region);
+  const totalFormatted = formatCurrency(analysis.totalPrice, region);
+  const combinedMsrpFormatted = formatCurrency(analysis.combinedMsrp, region);
   const tierLabel = analysis.tierInfo.isFinished
     ? `${analysis.tierInfo.tier} Tier (Combined MSRP ${combinedMsrpFormatted})`
     : `Incomplete (${analysis.tierInfo.selectedCoreSlots}/${analysis.tierInfo.totalCoreSlots} core parts)`;
 
   const lines: string[] = [
-    `## ${buildTitle} -- SiliconIndex PC Build`,
+    `## ${buildTitle} - SiliconIndex PC Build`,
     '',
     `- **Build Tier:** ${tierLabel}`,
     `- **Market Cost Tier:** ${analysis.marketCostTier.tier} (${totalFormatted})`,
@@ -135,7 +135,7 @@ export function generateBuildMarkdown(
           : finding.severity === 'warning'
           ? '[WARN]'
           : '[ERR]';
-      lines.push(`- ${tag} **${finding.title}** -- ${finding.detail}`);
+      lines.push(`- ${tag} **${finding.title}** - ${finding.detail}`);
     }
   }
 
@@ -338,7 +338,7 @@ export function renderBuildSummaryCard(
     ctx.font = '600 14px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(row.slotLabel, colSlotX, midY + 4);
 
-    ctx.fillStyle = row.priceCents > 0n ? palette.textPrimary : palette.textMuted;
+    ctx.fillStyle = row.priceUsd > 0 ? palette.textPrimary : palette.textMuted;
     ctx.font = '600 16px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(truncateText(ctx, row.productName, 450), colPartX, midY - 2);
 
@@ -392,7 +392,7 @@ export function renderBuildSummaryCard(
 
   ctx.fillStyle = palette.textPrimary;
   ctx.font = '700 32px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText(formatCurrency(analysis.totalPriceCents, region), innerRight, footerTop + 66);
+  ctx.fillText(formatCurrency(analysis.totalPrice, region), innerRight, footerTop + 66);
 
   // Subtle bottom caption
   ctx.textAlign = 'left';

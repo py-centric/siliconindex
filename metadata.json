@@ -1,0 +1,6 @@
+{
+  "name": "SiliconIndex",
+  "description": "Enthusiast hardware catalogue with deep technical specifications, real-time retailer price comparisons, historical market trend charts, community benchmarks, PC compatibility checks, price drop alerts, and cross-device cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

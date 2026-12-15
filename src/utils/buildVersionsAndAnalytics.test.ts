@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { calculateAiBuildBenchmarks, calculateBuildAnalytics, compareBuildVersions, createDefaultBuildVersions, inferVersionTagFromLabel } from './buildVersionsAndAnalytics.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import {
+  calculateAiBuildBenchmarks,
+  calculateBuildAnalytics,
+  compareBuildVersions,
+  createDefaultBuildVersions,
+  inferVersionTagFromLabel,
+} from './buildVersionsAndAnalytics';
 
 test('createDefaultBuildVersions and compareBuildVersions track Draft 1, Final Build, and Budget Variant iterations', () => {
   const versions = createDefaultBuildVersions();
@@ -16,7 +22,7 @@ test('createDefaultBuildVersions and compareBuildVersions track Draft 1, Final B
     INITIAL_CATALOGUE
   );
   assert.ok(diffDraftToFinal.changedSlots.length >= 2);
-  assert.ok(diffDraftToFinal.priceDeltaCents > 0n, 'Final Build with 5090 + 9950X3D costs more than Draft 1');
+  assert.ok(diffDraftToFinal.priceDeltaUsd > 0, 'Final Build with 5090 + 9950X3D costs more than Draft 1');
   assert.ok(diffDraftToFinal.perfIndexDelta > 0, 'Final Build has higher aggregate performance index');
 
   const diffFinalToBudget = compareBuildVersions(
@@ -24,7 +30,7 @@ test('createDefaultBuildVersions and compareBuildVersions track Draft 1, Final B
     versions[2],
     INITIAL_CATALOGUE
   );
-  assert.ok(diffFinalToBudget.priceDeltaCents < -100_000n, 'Budget Variant saves over $1,000 vs Final Build');
+  assert.ok(diffFinalToBudget.priceDeltaUsd < -1000, 'Budget Variant saves over $1,000 vs Final Build');
   assert.equal(inferVersionTagFromLabel('Budget Variant v2'), 'Budget Variant');
   assert.equal(inferVersionTagFromLabel('Local AI Workstation'), 'AI Workstation');
 });

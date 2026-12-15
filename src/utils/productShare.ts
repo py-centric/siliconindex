@@ -1,6 +1,6 @@
-import type { HardwareProduct, RegionCode } from '../types/hardware.ts';
-import { formatCurrency, getBestOffer, type MarketStatistics } from './pricing.ts';
-import { getRegionConfig, isValidRegionCode, localizeRetailerName } from './regions.ts';
+import type { HardwareProduct, RegionCode } from '../types/hardware';
+import { formatCurrency, getBestOffer, type MarketStatistics } from './pricing';
+import { getRegionConfig, isValidRegionCode, localizeRetailerName } from './regions';
 
 export type SocialSnippetFormat = 'x' | 'reddit' | 'discord';
 
@@ -45,22 +45,22 @@ export function generateSocialSnippet(
 ): string {
   const best = getBestOffer(product);
   const regionCfg = getRegionConfig(region);
-  const localBestPrice = formatCurrency(best.totalPriceCents, region);
-  const localMsrp = formatCurrency(product.msrpCents, region);
-  const localAtl = formatCurrency(stats.allTimeLowCents, region);
-  const local30dAvg = formatCurrency(stats.thirtyDayAverageCents, region);
+  const localBestPrice = formatCurrency(best.totalPrice, region);
+  const localMsrp = formatCurrency(product.msrp, region);
+  const localAtl = formatCurrency(stats.allTimeLow, region);
+  const local30dAvg = formatCurrency(stats.thirtyDayAverage, region);
   const localRetailer = localizeRetailerName(best.retailer, region);
   const highlights = product.keyHighlights.slice(0, 3).join(' · ');
 
   if (format === 'x') {
     const deltaLabel =
-      best.msrpDeltaCents < 0n
+      best.msrpDelta < 0
         ? ` (${best.msrpDeltaPct}% vs MSRP)`
-        : best.msrpDeltaCents > 0n
+        : best.msrpDelta > 0
         ? ` (+${best.msrpDeltaPct}% vs MSRP)`
         : ' (at MSRP)';
     return [
-      `${product.name} -- ${localBestPrice} at ${localRetailer}${deltaLabel}`,
+      `${product.name} - ${localBestPrice} at ${localRetailer}${deltaLabel}`,
       `${highlights}`,
       `ATL: ${localAtl} · 30D Avg: ${local30dAvg} · Volatility: ${stats.volatilityIndex}/100 (${stats.volatilityLabel})`,
       deepLink,

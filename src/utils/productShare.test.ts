@@ -1,34 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { computeMarketStatistics } from './pricing.ts';
-import { buildProductDeepLink, generateSocialSnippet, parseProductDeepLink } from './productShare.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import { computeMarketStatistics } from './pricing';
+import {
+  buildProductDeepLink,
+  generateSocialSnippet,
+  parseProductDeepLink,
+} from './productShare';
 
 test('computeMarketStatistics calculates all-time low, 30-day average, and volatility index', () => {
   const cpu = INITIAL_CATALOGUE.find((p) => p.id === 'cpu-ryzen-9-9950x3d')!;
-  const stats = computeMarketStatistics(cpu.priceHistory, 61_900n);
+  const stats = computeMarketStatistics(cpu.priceHistory, 619);
 
-  assert.equal(stats.allTimeLowCents, 61_900n);
+  assert.equal(stats.allTimeLow, 619);
   assert.equal(stats.isAtAllTimeLow, true);
-  assert.ok(stats.thirtyDayAverageCents > 0n);
+  assert.ok(stats.thirtyDayAverage > 0);
   assert.ok(stats.volatilityIndex >= 0 && stats.volatilityIndex <= 100);
   assert.ok(['Low', 'Moderate', 'High'].includes(stats.volatilityLabel));
 
   // Flat history yields 0 volatility ("Low")
   const flatStats = computeMarketStatistics([
-    { date: '2026-01-01', priceCents: 50_000n, retailer: 'A' },
-    { date: '2026-06-01', priceCents: 50_000n, retailer: 'A' },
-    { date: '2026-12-01', priceCents: 50_000n, retailer: 'A' },
+    { date: '2026-01-01', price: 500, retailer: 'A' },
+    { date: '2026-06-01', price: 500, retailer: 'A' },
+    { date: '2026-12-01', price: 500, retailer: 'A' },
   ]);
   assert.equal(flatStats.volatilityIndex, 0);
   assert.equal(flatStats.volatilityLabel, 'Low');
-  assert.equal(flatStats.thirtyDayAverageCents, 50_000n);
+  assert.equal(flatStats.thirtyDayAverage, 500);
 
   // High-swing history yields High volatility
   const volatileStats = computeMarketStatistics([
-    { date: '2026-01-01', priceCents: 150_000n, retailer: 'A' },
-    { date: '2026-06-01', priceCents: 90_000n, retailer: 'A' },
-    { date: '2026-12-01', priceCents: 140_000n, retailer: 'A' },
+    { date: '2026-01-01', price: 1500, retailer: 'A' },
+    { date: '2026-06-01', price: 900, retailer: 'A' },
+    { date: '2026-12-01', price: 1400, retailer: 'A' },
   ]);
   assert.equal(volatileStats.volatilityLabel, 'High');
   assert.ok(volatileStats.volatilityIndex >= 45);
@@ -49,7 +53,7 @@ test('buildProductDeepLink and parseProductDeepLink round-trip productId and reg
 
 test('generateSocialSnippet formats localized X, Reddit, and Discord snippets with deep link', () => {
   const cpu = INITIAL_CATALOGUE.find((p) => p.id === 'cpu-ryzen-9-9950x3d')!;
-  const stats = computeMarketStatistics(cpu.priceHistory, 61_900n);
+  const stats = computeMarketStatistics(cpu.priceHistory, 619);
   const link = buildProductDeepLink('https://siliconindex.app/', cpu.id, 'ZA');
 
   const xText = generateSocialSnippet('x', cpu, stats, 'ZA', link);

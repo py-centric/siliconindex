@@ -1,4 +1,4 @@
-import type { RegionCode, RetailerOffer } from '../types/hardware.ts';
+import type { RegionCode, RetailerOffer } from '../types/hardware';
 
 export interface RegionalRetailerMapping {
   name: string;
@@ -13,8 +13,6 @@ export interface RegionConfig {
   currencySymbol: string;
   exchangeRate: number;
   vatImportFactor: number;
-  exchangeRateBps: bigint;
-  vatImportFactorBps: bigint;
   taxNote: string;
   retailerMap: Record<string, RegionalRetailerMapping>;
 }
@@ -28,8 +26,6 @@ export const SUPPORTED_REGIONS: RegionConfig[] = [
     currencySymbol: '$',
     exchangeRate: 1,
     vatImportFactor: 1,
-    exchangeRateBps: 10_000n,
-    vatImportFactorBps: 10_000n,
     taxNote: 'Excl. state sales tax',
     retailerMap: {
       'Micro Center': { name: 'Micro Center', url: 'https://www.microcenter.com' },
@@ -47,8 +43,6 @@ export const SUPPORTED_REGIONS: RegionConfig[] = [
     currencySymbol: 'R',
     exchangeRate: 18.65,
     vatImportFactor: 1.18,
-    exchangeRateBps: 186_500n,
-    vatImportFactorBps: 11_800n,
     taxNote: 'Incl. 15% VAT & ZA import est.',
     retailerMap: {
       'Micro Center': { name: 'Wootware', url: 'https://www.wootware.co.za' },
@@ -66,8 +60,6 @@ export const SUPPORTED_REGIONS: RegionConfig[] = [
     currencySymbol: '£',
     exchangeRate: 0.79,
     vatImportFactor: 1.12,
-    exchangeRateBps: 7_900n,
-    vatImportFactorBps: 11_200n,
     taxNote: 'Incl. 20% UK VAT',
     retailerMap: {
       'Micro Center': { name: 'Scan UK', url: 'https://www.scan.co.uk' },
@@ -85,8 +77,6 @@ export const SUPPORTED_REGIONS: RegionConfig[] = [
     currencySymbol: '€',
     exchangeRate: 0.93,
     vatImportFactor: 1.14,
-    exchangeRateBps: 9_300n,
-    vatImportFactorBps: 11_400n,
     taxNote: 'Incl. EU VAT',
     retailerMap: {
       'Micro Center': { name: 'Mindfactory', url: 'https://www.mindfactory.de' },
@@ -104,8 +94,6 @@ export const SUPPORTED_REGIONS: RegionConfig[] = [
     currencySymbol: 'A$',
     exchangeRate: 1.54,
     vatImportFactor: 1.1,
-    exchangeRateBps: 15_400n,
-    vatImportFactorBps: 11_000n,
     taxNote: 'Incl. 10% GST',
     retailerMap: {
       'Micro Center': { name: 'PCCaseGear', url: 'https://www.pccasegear.com' },
@@ -121,16 +109,6 @@ const REGION_BY_CODE = new Map<RegionCode, RegionConfig>(
   SUPPORTED_REGIONS.map((r) => [r.code, r])
 );
 
-const BPS_PRODUCT_SCALE = 100_000_000n;
-
-function roundHalfUpToStep(value: bigint, step: bigint): bigint {
-  if (step <= 1n) return value;
-  if (value >= 0n) {
-    return ((value + step / 2n) / step) * step;
-  }
-  return -(((-value + step / 2n) / step) * step);
-}
-
 export function isValidRegionCode(value: unknown): value is RegionCode {
   return typeof value === 'string' && REGION_BY_CODE.has(value as RegionCode);
 }
@@ -139,77 +117,38 @@ export function getRegionConfig(code: RegionCode = 'US'): RegionConfig {
   return REGION_BY_CODE.get(code) ?? SUPPORTED_REGIONS[0];
 }
 
-export function convertUsdCentsToRegionCents(
-  usdCents: bigint,
-  region: RegionCode = 'US'
-): bigint {
-  if (region === 'US') return usdCents;
+export function convertUsdToRegion(usdAmount: number, region: RegionCode = 'US'): number {
+  if (!Number.isFinite(usdAmount)) return 0;
+  if (region === 'US') return Math.round(usdAmount);
   const cfg = getRegionConfig(region);
-  const numerator = usdCents * cfg.exchangeRateBps * cfg.vatImportFactorBps;
-  const rawCents =
-    numerator >= 0n
-      ? (numerator + BPS_PRODUCT_SCALE / 2n) / BPS_PRODUCT_SCALE
-      : -((-numerator + BPS_PRODUCT_SCALE / 2n) / BPS_PRODUCT_SCALE);
-
+  const raw = usdAmount * cfg.exchangeRate * cfg.vatImportFactor;
   if (region === 'ZA') {
-    const abs = rawCents < 0n ? -rawCents : rawCents;
-    const stepCents = abs >= 100_000n ? 1_000n : 500n;
-    return roundHalfUpToStep(rawCents, stepCents);
+    const abs = Math.abs(raw);
+    const step = abs >= 1000 ? 10 : 5;
+    return Math.round(raw / step) * step;
   }
-  return roundHalfUpToStep(rawCents, 100n);
+  return Math.round(raw);
 }
 
-export const convertUsdToRegion = convertUsdCentsToRegionCents;
-
-export function convertRegionCentsToUsdCents(
-  localCents: bigint,
-  region: RegionCode = 'US'
-): bigint {
-  if (localCents <= 0n) return 0n;
-  if (region === 'US') return localCents;
+export function convertRegionToUsd(localAmount: number, region: RegionCode = 'US'): number {
+  if (!Number.isFinite(localAmount) || localAmount <= 0) return 0;
+  if (region === 'US') return Math.round(localAmount);
   const cfg = getRegionConfig(region);
-  const denom = cfg.exchangeRateBps * cfg.vatImportFactorBps;
-  const usdCents = (localCents * BPS_PRODUCT_SCALE + denom / 2n) / denom;
-  const roundedUsdCents = roundHalfUpToStep(usdCents, 100n);
-  return roundedUsdCents < 100n ? 100n : roundedUsdCents;
+  const divisor = cfg.exchangeRate * cfg.vatImportFactor;
+  return Math.max(1, Math.round(localAmount / divisor));
 }
 
-export const convertRegionToUsd = convertRegionCentsToUsdCents;
-
-function formatGroupingComma(whole: bigint): string {
-  return whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
-export function formatLocalCents(localCents: bigint, region: RegionCode = 'US'): string {
+export function formatLocalAmount(localAmount: number, region: RegionCode = 'US'): string {
   const cfg = getRegionConfig(region);
-  const isNegative = localCents < 0n;
-  const abs = isNegative ? -localCents : localCents;
-  const whole = abs / 100n;
-  const frac = abs % 100n;
-  const wholeStr = formatGroupingComma(whole);
-  const formattedDigits =
-    frac === 0n ? wholeStr : `${wholeStr}.${frac.toString().padStart(2, '0')}`;
+  const isNegative = localAmount < 0;
+  const formattedDigits = Math.abs(Math.round(localAmount)).toLocaleString('en-US');
   const prefix = region === 'ZA' ? `${cfg.currencySymbol} ` : cfg.currencySymbol;
   return `${isNegative ? '-' : ''}${prefix}${formattedDigits}`;
 }
 
-export const formatLocalAmount = formatLocalCents;
-
-export function formatZarCents(zarCents: bigint): string {
-  const isNegative = zarCents < 0n;
-  const abs = isNegative ? -zarCents : zarCents;
-  const whole = abs / 100n;
-  const frac = abs % 100n;
-  const grouped = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return `${isNegative ? '-' : ''}R ${grouped}.${frac.toString().padStart(2, '0')}`;
-}
-
-export function formatRegionalCurrency(
-  usdCents: bigint,
-  region: RegionCode = 'US'
-): string {
-  const converted = convertUsdCentsToRegionCents(usdCents, region);
-  return formatLocalCents(converted, region);
+export function formatRegionalCurrency(usdAmount: number, region: RegionCode = 'US'): string {
+  const converted = convertUsdToRegion(usdAmount, region);
+  return formatLocalAmount(converted, region);
 }
 
 export function localizeRetailerName(retailer: string, region: RegionCode = 'US'): string {

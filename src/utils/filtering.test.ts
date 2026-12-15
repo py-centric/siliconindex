@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
 import {
   countActiveFilters,
   DEFAULT_FILTERS,
   extractFilterOptions,
   filterAndSortCatalogue,
-} from './filtering.ts';
+} from './filtering';
 
 test('filterAndSortCatalogue filters by category and socket accurately', () => {
   const am5Parts = filterAndSortCatalogue(INITIAL_CATALOGUE, {
@@ -49,7 +49,7 @@ test('extractFilterOptions and countActiveFilters work deterministically', () =>
       ...DEFAULT_FILTERS,
       category: 'component',
       socket: 'AM5',
-      maxPriceCents: 120_000n,
+      maxPrice: 1200,
     }),
     3
   );

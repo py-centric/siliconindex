@@ -1,8 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { buildShareableBuildUrl, parseShareableBuildUrl } from './buildShare.ts';
-import { buildShareableTextSnippet, embedBuildMetadataInPng, extractBuildMetadataFromPng, generateBuildQrDataUrl } from './qrCodeUtils.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import { buildShareableBuildUrl, parseShareableBuildUrl } from './buildShare';
+import {
+  buildShareableTextSnippet,
+  embedBuildMetadataInPng,
+  extractBuildMetadataFromPng,
+  generateBuildQrDataUrl,
+} from './qrCodeUtils';
 
 describe('qrCodeUtils', () => {
   const sampleBuild = {

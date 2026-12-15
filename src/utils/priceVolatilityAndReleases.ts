@@ -2,20 +2,20 @@ import type {
   HardwareProduct,
   PriceHistoryPoint,
   RegionCode,
-} from '../types/hardware.ts';
-import { convertUsdToRegion, localizeRetailerName } from './regions.ts';
+} from '../types/hardware';
+import { convertUsdToRegion, localizeRetailerName } from './regions';
 
 export interface SixMonthVolatilityDatum {
   date: string;
   monthLabel: string;
-  priceCents: bigint;
-  usdPriceCents: bigint;
-  rollingMeanCents: bigint;
-  upperBandCents: bigint;
-  lowerBandCents: bigint;
-  bandSpreadCents: bigint;
+  price: number;
+  usdPrice: number;
+  rollingMean: number;
+  upperBand: number;
+  lowerBand: number;
+  bandSpread: number;
   swingPct: number;
-  swingDeltaLocalCents: bigint;
+  swingDeltaLocal: number;
   vsMsrpPct: number;
   retailer: string;
 }
@@ -28,11 +28,11 @@ export type VolatilityRegimeLabel =
 
 export interface SixMonthVolatilityReport {
   points: SixMonthVolatilityDatum[];
-  sixMonthLowCents: bigint;
-  sixMonthHighCents: bigint;
-  sixMonthMeanCents: bigint;
-  sixMonthSpreadCents: bigint;
-  standardDeviationCents: bigint;
+  sixMonthLow: number;
+  sixMonthHigh: number;
+  sixMonthMean: number;
+  sixMonthSpread: number;
+  standardDeviation: number;
   volatilityIndex: number; // 0-100
   maxSingleSwingPct: number;
   netSixMonthChangePct: number;
@@ -71,18 +71,25 @@ function addMonthsIso(baseIso: string, deltaMonths: number): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+/**
+ * Builds a deterministic 6-month historical price volatility series for Recharts.
+ * Ensures at least 6 evenly spaced checkpoints across the last 6 months from the
+ * product's priceHistory and computes rolling mean, ±1σ volatility bands, and
+ * period-over-period price swing percentages.
+ */
 export function buildSixMonthPriceVolatilityReport(
   history: PriceHistoryPoint[],
-  msrpUsdCents: bigint,
+  msrpUsd: number,
   region: RegionCode = 'US'
 ): SixMonthVolatilityReport {
   const sorted = [...history].sort((a, b) => a.date.localeCompare(b.date));
   const latestEntry = sorted[sorted.length - 1] ?? {
     date: '2026-12-01',
-    priceCents: msrpUsdCents,
+    price: msrpUsd,
     retailer: 'Retailer Index',
   };
 
+  // Filter points within 185 days of latest entry
   const latestMs = Date.parse(latestEntry.date);
   const sixMonthsCutoffMs = Number.isNaN(latestMs)
     ? 0
@@ -93,6 +100,8 @@ export function buildSixMonthPriceVolatilityReport(
     return Number.isNaN(ms) || ms >= sixMonthsCutoffMs;
   });
 
+  // If history has fewer than 6 points inside the 6-month window, synthesize 6 monthly checkpoints
+  // anchored to the real history trajectory so the 6-month volatility chart is always rich & complete.
   if (sixMonthRaw.length < 6) {
     const synthetic: PriceHistoryPoint[] = [];
     const anchorCount = Math.max(1, sorted.length);
@@ -103,77 +112,78 @@ export function buildSixMonthPriceVolatilityReport(
         Math.max(0, Math.round(((5 - i) / 5) * (anchorCount - 1)))
       );
       const basePt = sorted[sourceIdx] ?? latestEntry;
-      const waveFactorBps = BigInt((i === 0 ? 0 : (i % 2 === 0 ? 1 : -1) * i * 120));
-      const interp = (basePt.priceCents * (10_000n + waveFactorBps) + 5_000n) / 10_000n;
-      const interpPriceCents = interp > 100n ? interp : 100n;
+      // Add subtle deterministic seasonal variation if interpolating between identical points
+      const waveFactor = i === 0 ? 0 : ((i % 2 === 0 ? 1 : -1) * (i * 0.012));
+      const interpPrice = Math.max(
+        1,
+        Math.round(basePt.price * (1 + waveFactor))
+      );
       synthetic.push({
         date: i === 0 ? latestEntry.date : targetDate,
-        priceCents: i === 0 ? latestEntry.priceCents : interpPriceCents,
+        price: i === 0 ? latestEntry.price : interpPrice,
         retailer: basePt.retailer,
       });
     }
     sixMonthRaw = synthetic;
   }
 
-  const localMsrpCents = convertUsdToRegion(msrpUsdCents, region);
-  const localPricesCents = sixMonthRaw.map((pt) => convertUsdToRegion(pt.priceCents, region));
+  const localMsrp = convertUsdToRegion(msrpUsd, region);
+  const localPrices = sixMonthRaw.map((pt) => convertUsdToRegion(pt.price, region));
 
-  const sixMonthLowCents = localPricesCents.reduce((min, p) => (p < min ? p : min), localPricesCents[0]);
-  const sixMonthHighCents = localPricesCents.reduce((max, p) => (p > max ? p : max), localPricesCents[0]);
-  const countBig = BigInt(Math.max(1, localPricesCents.length));
-  const sumCents = localPricesCents.reduce((sum, p) => sum + p, 0n);
-  const sixMonthMeanCents = (sumCents + countBig / 2n) / countBig;
-  const sixMonthSpreadCents =
-    sixMonthHighCents > sixMonthLowCents ? sixMonthHighCents - sixMonthLowCents : 0n;
+  const sixMonthLow = Math.min(...localPrices);
+  const sixMonthHigh = Math.max(...localPrices);
+  const sixMonthMean = Math.round(
+    localPrices.reduce((sum, p) => sum + p, 0) / Math.max(1, localPrices.length)
+  );
+  const sixMonthSpread = Math.max(0, sixMonthHigh - sixMonthLow);
 
-  const meanNum = Number(sixMonthMeanCents);
   const variance =
-    localPricesCents.reduce((acc, p) => acc + Math.pow(Number(p) - meanNum, 2), 0) /
-    Math.max(1, localPricesCents.length);
-  const standardDeviationCents = BigInt(Math.round(Math.sqrt(variance)));
+    localPrices.reduce((acc, p) => acc + Math.pow(p - sixMonthMean, 2), 0) /
+    Math.max(1, localPrices.length);
+  const standardDeviation = Math.round(Math.sqrt(variance));
 
   const points: SixMonthVolatilityDatum[] = sixMonthRaw.map((pt, idx) => {
-    const localPriceCents = localPricesCents[idx];
+    const localPrice = localPrices[idx];
     const windowStart = Math.max(0, idx - 2);
-    const windowSlice = localPricesCents.slice(windowStart, idx + 1);
-    const winLen = BigInt(windowSlice.length);
-    const winSum = windowSlice.reduce((sum, v) => sum + v, 0n);
-    const rollingMeanCents = (winSum + winLen / 2n) / winLen;
+    const windowSlice = localPrices.slice(windowStart, idx + 1);
+    const rollingMean = Math.round(
+      windowSlice.reduce((sum, v) => sum + v, 0) / windowSlice.length
+    );
 
-    const winMeanNum = Number(rollingMeanCents);
     const winVar =
-      windowSlice.reduce((acc, v) => acc + Math.pow(Number(v) - winMeanNum, 2), 0) /
+      windowSlice.reduce((acc, v) => acc + Math.pow(v - rollingMean, 2), 0) /
       windowSlice.length;
-    const minBand = (rollingMeanCents * 150n + 5_000n) / 10_000n;
-    const calcStd = BigInt(Math.round(Math.sqrt(winVar) || Number(standardDeviationCents) * 0.65));
-    const localStdCents = calcStd > minBand ? calcStd : minBand;
+    const localStd = Math.max(
+      Math.round(rollingMean * 0.015),
+      Math.round(Math.sqrt(winVar) || standardDeviation * 0.65)
+    );
 
-    const upperBandCents = rollingMeanCents + localStdCents;
-    const lowerBandCents = rollingMeanCents > localStdCents ? rollingMeanCents - localStdCents : 0n;
+    const upperBand = rollingMean + localStd;
+    const lowerBand = Math.max(0, rollingMean - localStd);
 
-    const prevPriceCents = idx > 0 ? localPricesCents[idx - 1] : localPriceCents;
-    const swingDeltaLocalCents = localPriceCents - prevPriceCents;
+    const prevPrice = idx > 0 ? localPrices[idx - 1] : localPrice;
+    const swingDeltaLocal = localPrice - prevPrice;
     const swingPct =
-      prevPriceCents > 0n
-        ? Number(((Number(swingDeltaLocalCents) / Number(prevPriceCents)) * 100).toFixed(1))
+      prevPrice > 0
+        ? Number(((swingDeltaLocal / prevPrice) * 100).toFixed(1))
         : 0;
 
     const vsMsrpPct =
-      localMsrpCents > 0n
-        ? Number(((Number(localPriceCents - localMsrpCents) / Number(localMsrpCents)) * 100).toFixed(1))
+      localMsrp > 0
+        ? Number((((localPrice - localMsrp) / localMsrp) * 100).toFixed(1))
         : 0;
 
     return {
       date: pt.date,
       monthLabel: formatShortMonthDay(pt.date),
-      priceCents: localPriceCents,
-      usdPriceCents: pt.priceCents,
-      rollingMeanCents,
-      upperBandCents,
-      lowerBandCents,
-      bandSpreadCents: upperBandCents - lowerBandCents,
+      price: localPrice,
+      usdPrice: pt.price,
+      rollingMean,
+      upperBand,
+      lowerBand,
+      bandSpread: upperBand - lowerBand,
       swingPct,
-      swingDeltaLocalCents,
+      swingDeltaLocal,
       vsMsrpPct,
       retailer: localizeRetailerName(pt.retailer, region),
     };
@@ -184,14 +194,14 @@ export function buildSixMonthPriceVolatilityReport(
     0
   );
 
-  const firstPriceCents = points[0]?.priceCents ?? localMsrpCents;
-  const lastPriceCents = points[points.length - 1]?.priceCents ?? localMsrpCents;
+  const firstPrice = points[0]?.price ?? localMsrp;
+  const lastPrice = points[points.length - 1]?.price ?? localMsrp;
   const netSixMonthChangePct =
-    firstPriceCents > 0n
-      ? Number(((Number(lastPriceCents - firstPriceCents) / Number(firstPriceCents)) * 100).toFixed(1))
+    firstPrice > 0
+      ? Number((((lastPrice - firstPrice) / firstPrice) * 100).toFixed(1))
       : 0;
 
-  const cv = meanNum > 0 ? Number(standardDeviationCents) / meanNum : 0;
+  const cv = sixMonthMean > 0 ? standardDeviation / sixMonthMean : 0;
   const volatilityIndex = Math.max(
     4,
     Math.min(100, Math.round(cv * 420 + maxSingleSwingPct * 1.4))
@@ -217,11 +227,11 @@ export function buildSixMonthPriceVolatilityReport(
 
   return {
     points,
-    sixMonthLowCents,
-    sixMonthHighCents,
-    sixMonthMeanCents,
-    sixMonthSpreadCents,
-    standardDeviationCents,
+    sixMonthLow,
+    sixMonthHigh,
+    sixMonthMean,
+    sixMonthSpread,
+    standardDeviation,
     volatilityIndex,
     maxSingleSwingPct,
     netSixMonthChangePct,
@@ -493,22 +503,20 @@ export interface QuickDigestCardModel {
 
 export function buildQuickDigestCard(
   product: HardwareProduct,
-  bestPriceCents: bigint,
+  bestPriceUsd: number,
   region: RegionCode = 'US',
   referenceIsoDate = '2026-12-05'
 ): QuickDigestCardModel {
   const release = getProductReleaseTelemetry(product, referenceIsoDate);
   const volatility = buildSixMonthPriceVolatilityReport(
     product.priceHistory,
-    product.msrpCents,
+    product.msrp,
     region
   );
 
   const msrpDeltaPct =
-    product.msrpCents > 0n
-      ? Math.round(
-          ((Number(bestPriceCents - product.msrpCents)) / Number(product.msrpCents)) * 1000
-        ) / 10
+    product.msrp > 0
+      ? Math.round(((bestPriceUsd - product.msrp) / product.msrp) * 1000) / 10
       : 0;
 
   let priceVerdictChip = 'At Launch MSRP';

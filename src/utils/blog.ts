@@ -4,8 +4,8 @@ import type {
   HardwareProduct,
   PcBuildSelection,
   RegionCode,
-} from '../types/hardware.ts';
-import { formatCurrency, getBestOffer } from './pricing.ts';
+} from '../types/hardware';
+import { formatCurrency, getBestOffer } from './pricing';
 
 export const BLOG_CATEGORIES: BlogCategory[] = [
   'Deep Dive',
@@ -43,7 +43,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     updatedAt: '2026-12-05',
     readTimeMinutes: 5,
     coverImage: '/src/assets/images/hw_pc_chassis_rig_1796471136324.jpg',
-    coverCaption: 'Fig. 1 -- AM5 4K Flagship rig assembled in Fractal Design North XL Mesh with ATX 3.1 12V-2x6 routing.',
+    coverCaption: 'Fig. 1 - AM5 4K Flagship rig assembled in Fractal Design North XL Mesh with ATX 3.1 12V-2x6 routing.',
     excerpt:
       'Documenting my complete AM5 flagship workstation build: pairing the 16-core Ryzen 9 9950X3D with an RTX 5090 Founders Edition, 64GB DDR5-6000 CL28 memory, and a 1200W Platinum ATX 3.1 PSU.',
     pullQuote:
@@ -101,16 +101,16 @@ Cinebench R24 Multi-Core: 2,580 pts (74°C Peak Package)
     publishedAt: '2026-12-03',
     readTimeMinutes: 6,
     coverImage: '/src/assets/images/hw_gpu_flagship_1796471141040.jpg',
-    coverCaption: 'Fig. 2 -- Dual-flow-through Founders Edition thermal envelope under sustained 4K path-traced load.',
+    coverCaption: 'Fig. 2 - Dual-flow-through Founders Edition thermal envelope under sustained 4K path-traced load.',
     excerpt:
       'Flagship graphics cards routinely pull sub-millisecond power excursions well past their rated TDP. Here is how ATX 3.1 12V-2x6 sense pins and high-capacitance bulk rails keep modern builds silent and rock-stable.',
     pullQuote:
       'A 1000W ATX 3.1 unit engineered for 200% power excursions consistently outperforms an older 1200W rail design under micro-second shader spikes.',
     body: [
       'During heavy 4K ray-traced scenes, modern graphics architectures transition from idle to full compute density in less than 100 microseconds. While board telemetry reports an average 575W draw on an RTX 5090 Founders Edition, high-frequency clamp measurements reveal brief excursions climbing past 820W for 1-2 milliseconds.',
-      'The ATX 3.1 specification addresses this directly by tightening the 12V-2x6 connector geometry--shortening sense pins so power delivery cannot engage unless the plug is fully seated--and mandating that compliant supplies survive 200% rated power excursions without tripping Over Current Protection.',
+      'The ATX 3.1 specification addresses this directly by tightening the 12V-2x6 connector geometry-shortening sense pins so power delivery cannot engage unless the plug is fully seated-and mandating that compliant supplies survive 200% rated power excursions without tripping Over Current Protection.',
       'In our bench testing comparing a 750W Gold unit against a Platinum-rated 1200W HX1200i ATX 3.1 supply, the higher-headroom PSU not only eliminated coil whine during frame-rate transitions, it also stayed below 24 dBA by keeping its fan curve inside the zero-RPM efficiency plateau up to 500W continuous load.',
-      'When planning an enthusiast upgrade in SiliconIndex PC Builder, aim for at least 30% continuous headroom above combined CPU and GPU peak draw--especially if you plan to explore Precision Boost Overdrive or manual GPU power-limit sliders.',
+      'When planning an enthusiast upgrade in SiliconIndex PC Builder, aim for at least 30% continuous headroom above combined CPU and GPU peak draw-especially if you plan to explore Precision Boost Overdrive or manual GPU power-limit sliders.',
     ],
     markdownContent: `## Sub-Millisecond GPU Power Excursions
 
@@ -145,7 +145,7 @@ In our bench testing comparing a 750W Gold unit against a Platinum-rated **Corsa
     publishedAt: '2026-11-28',
     readTimeMinutes: 5,
     coverImage: '/src/assets/images/hw_cpu_motherboard_1796471138372.jpg',
-    coverCaption: 'Fig. 3 -- Socket AM5 X870E VRM staging during 60-minute Cinebench R24 thermal soak.',
+    coverCaption: 'Fig. 3 - Socket AM5 X870E VRM staging during 60-minute Cinebench R24 thermal soak.',
     excerpt:
       'Second-generation 3D V-Cache stacks the SRAM beneath the compute die, unlocking real thermal headroom. We walk through safe per-core voltage offsets and 1:1 UCLK memory timings.',
     pullQuote:
@@ -185,7 +185,7 @@ With AMD relocating the **64MB 3D V-Cache** die below the compute complex on Zen
     publishedAt: '2026-11-24',
     readTimeMinutes: 4,
     coverImage: '/src/assets/images/hw_laptop_workstation_1796471133641.jpg',
-    coverCaption: 'Fig. 4 -- High-performance hardware sourced from locally backed Cape Town & Gauteng suppliers.',
+    coverCaption: 'Fig. 4 - High-performance hardware sourced from locally backed Cape Town & Gauteng suppliers.',
     excerpt:
       'Importing flagship GPUs directly rarely beats local warranty support once customs duties and courier insurance are factored in. Here is how South African store pricing and extended RMA plans stack up.',
     pullQuote:
@@ -224,7 +224,7 @@ Builders in **South Africa** face a unique price-to-performance equation: USD MS
     publishedAt: '2026-11-12',
     readTimeMinutes: 4,
     coverImage: '/src/assets/images/hw_console_handheld_1796471138259.jpg',
-    coverCaption: 'Fig. 5 -- 90Hz HDR OLED handheld benchmarked across 8W, 12W, and 15W APU envelopes.',
+    coverCaption: 'Fig. 5 - 90Hz HDR OLED handheld benchmarked across 8W, 12W, and 15W APU envelopes.',
     excerpt:
       'Pushing handheld APUs to 25W doubles fan noise for only a 14% FPS lift. Capping refresh rates to 45Hz on a 90Hz OLED panel transforms battery endurance and thermal comfort.',
     pullQuote:
@@ -530,7 +530,7 @@ export function generateBuildMarkdownSnippet(
     { label: 'Chassis / Case', id: build.caseId },
   ];
 
-  let totalPriceCents = 0n;
+  let totalPrice = 0;
   let totalTdp = 65; // baseline board/fans
   const rows: string[] = [];
 
@@ -539,12 +539,12 @@ export function generateBuildMarkdownSnippet(
     const prod = products.find((p) => p.id === slot.id);
     if (!prod) continue;
     const best = getBestOffer(prod);
-    totalPriceCents += best.totalPriceCents;
+    totalPrice += best.totalPrice;
     if (prod.compatibility.tdpWatts) {
       totalTdp += prod.compatibility.tdpWatts;
     }
     rows.push(
-      `| ${slot.label} | **${prod.name}** | ${prod.architecture} | ${formatCurrency(best.totalPriceCents, region)} |`
+      `| ${slot.label} | **${prod.name}** | ${prod.architecture} | ${formatCurrency(best.totalPrice, region)} |`
     );
   }
 
@@ -559,7 +559,7 @@ export function generateBuildMarkdownSnippet(
     '| :--- | :--- | :--- | :--- |',
     ...rows,
     '',
-    `- **Estimated Build Total**: \`${formatCurrency(totalPriceCents, region)}\``,
+    `- **Estimated Build Total**: \`${formatCurrency(totalPrice, region)}\``,
     `- **Estimated Peak System Draw**: \`${totalTdp}W\``,
   ].join('\n');
 }

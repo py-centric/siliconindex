@@ -2,8 +2,8 @@ import type {
   CommunityBuild,
   CommunityBuildUseCase,
   HardwareProduct,
-} from '../types/hardware.ts';
-import { analyzePcBuild, type BuildAnalysis } from './compatibility.ts';
+} from '../types/hardware';
+import { analyzePcBuild, type BuildAnalysis } from './compatibility';
 
 export type CommunityBuildSort = 'popular' | 'lowest_price' | 'highest_score' | 'newest';
 
@@ -53,11 +53,7 @@ export function filterAndSortCommunityBuilds(
   enriched.sort((a, b) => {
     switch (options.sortBy) {
       case 'lowest_price':
-        return a.analysis.totalPriceCents < b.analysis.totalPriceCents
-          ? -1
-          : a.analysis.totalPriceCents > b.analysis.totalPriceCents
-          ? 1
-          : 0;
+        return a.analysis.totalPrice - b.analysis.totalPrice;
       case 'highest_score':
         return (
           b.analysis.compatibilityScore.score - a.analysis.compatibilityScore.score ||

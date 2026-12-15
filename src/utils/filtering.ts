@@ -1,5 +1,5 @@
-import type { FilterState, HardwareProduct } from '../types/hardware.ts';
-import { getBestOffer } from './pricing.ts';
+import type { FilterState, HardwareProduct } from '../types/hardware';
+import { getBestOffer } from './pricing';
 
 export const DEFAULT_FILTERS: FilterState = {
   search: '',
@@ -9,7 +9,7 @@ export const DEFAULT_FILTERS: FilterState = {
   socket: 'all',
   memoryType: 'all',
   architecture: 'all',
-  maxPriceCents: 450_000n,
+  maxPrice: 4500,
   inStockOnly: false,
   sortBy: 'highest_benchmark',
 };
@@ -79,7 +79,7 @@ export function filterAndSortCatalogue(
     }
 
     const best = getBestOffer(product);
-    if (best.totalPriceCents > filters.maxPriceCents) {
+    if (best.totalPrice > filters.maxPrice) {
       return false;
     }
 
@@ -115,11 +115,7 @@ export function filterAndSortCatalogue(
 
     switch (filters.sortBy) {
       case 'lowest_price':
-        return bestA.totalPriceCents < bestB.totalPriceCents
-          ? -1
-          : bestA.totalPriceCents > bestB.totalPriceCents
-          ? 1
-          : 0;
+        return bestA.totalPrice - bestB.totalPrice;
       case 'biggest_drop':
         return bestA.msrpDeltaPct - bestB.msrpDeltaPct;
       case 'newest':
@@ -140,7 +136,7 @@ export function countActiveFilters(filters: FilterState): number {
   if (filters.socket !== 'all') count++;
   if (filters.memoryType !== 'all') count++;
   if (filters.architecture !== 'all') count++;
-  if (filters.maxPriceCents < DEFAULT_FILTERS.maxPriceCents) count++;
+  if (filters.maxPrice < DEFAULT_FILTERS.maxPrice) count++;
   if (filters.inStockOnly) count++;
   return count;
 }

@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateTotalWarrantyMonths, computeWarrantyExpirationDate, DEFAULT_WARRANTIES, evaluateWarrantyRecord, getStoresForRegion, getStoreWarrantyOptions, getUrgentExpiringWarranties, summarizeWarranties, validateWarrantyInput } from './warranty.ts';
-import { buildActiveWarrantiesPdf } from './warrantyPdf.ts';
+import {
+  calculateTotalWarrantyMonths,
+  computeWarrantyExpirationDate,
+  DEFAULT_WARRANTIES,
+  evaluateWarrantyRecord,
+  getStoresForRegion,
+  getStoreWarrantyOptions,
+  getUrgentExpiringWarranties,
+  summarizeWarranties,
+  validateWarrantyInput,
+} from './warranty';
+import { buildActiveWarrantiesPdf } from './warrantyPdf';
 
 test('computeWarrantyExpirationDate handles multi-year terms and month-end clamping', () => {
   assert.equal(computeWarrantyExpirationDate('2025-03-14', 36), '2028-03-14');

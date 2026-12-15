@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { findProductSpecValue, getEnthusiastHighlightSpecs, MAX_RECENT_ITEMS, recordRecentlyViewedProduct, resolveRecentlyViewedProducts } from './recentHistory.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import {
+  findProductSpecValue,
+  getEnthusiastHighlightSpecs,
+  MAX_RECENT_ITEMS,
+  recordRecentlyViewedProduct,
+  resolveRecentlyViewedProducts,
+} from './recentHistory';
 
 describe('recentHistory utilities', () => {
   it('prepends new viewed product IDs and caps at 5 items', () => {

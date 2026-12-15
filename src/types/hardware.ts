@@ -23,8 +23,8 @@ export type DiagramKind =
 
 export interface RetailerOffer {
   retailer: string;
-  priceCents: bigint;
-  shippingCents: bigint;
+  price: number;
+  shipping: number;
   inStock: boolean;
   url: string;
   updatedAt: string;
@@ -32,7 +32,7 @@ export interface RetailerOffer {
 
 export interface PriceHistoryPoint {
   date: string; // YYYY-MM-DD
-  priceCents: bigint;
+  price: number;
   retailer: string;
 }
 
@@ -67,7 +67,7 @@ export interface HardwareProduct {
   category: ProductCategory;
   componentType?: ComponentType;
   releaseQuarter: string;
-  msrpCents: bigint;
+  msrp: number;
   tagline: string;
   architecture: string;
   processNode: string;
@@ -122,7 +122,7 @@ export interface CommunityCompatibilityReport {
 export interface PriceAlert {
   id: string;
   productId: string;
-  targetPriceCents: bigint;
+  targetPrice: number;
   active: boolean;
   createdAt: string;
   lastTriggeredAt?: string;
@@ -200,7 +200,7 @@ export interface FilterState {
   socket: string;
   memoryType: string;
   architecture: string;
-  maxPriceCents: bigint;
+  maxPrice: number;
   inStockOnly: boolean;
   sortBy: 'lowest_price' | 'biggest_drop' | 'highest_benchmark' | 'newest';
 }

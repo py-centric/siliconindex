@@ -3,7 +3,7 @@ import type {
   CommunityBuild,
   CommunityCompatibilityReport,
   HardwareProduct,
-} from '../types/hardware.ts';
+} from '../types/hardware';
 
 const IMG_LAPTOP = '/src/assets/images/hw_laptop_workstation_1796471133641.jpg';
 const IMG_PHONE = '/src/assets/images/hw_smartphone_flagship_1796471136179.jpg';
@@ -13,8 +13,8 @@ const IMG_CPU_MB = '/src/assets/images/hw_cpu_motherboard_1796471138372.jpg';
 const IMG_CHASSIS = '/src/assets/images/hw_pc_chassis_rig_1796471136324.jpg';
 
 function buildPriceHistory(
-  msrpUsd: number,
-  currentBestUsd: number,
+  msrp: number,
+  currentBest: number,
   points: number[],
   retailer: string
 ) {
@@ -35,8 +35,8 @@ function buildPriceHistory(
   ];
   return dates.map((date, idx) => {
     const ratio = points[idx] ?? 1;
-    const rawUsd = idx === dates.length - 1 ? currentBestUsd : Math.round(msrpUsd * ratio);
-    return { date, priceCents: BigInt(rawUsd) * 100n, retailer };
+    const raw = idx === dates.length - 1 ? currentBest : Math.round(msrp * ratio);
+    return { date, price: raw, retailer };
   });
 }
 
@@ -47,7 +47,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     brand: 'ASUS',
     category: 'laptop',
     releaseQuarter: 'Q1 2026',
-    msrpCents: 289900n,
+    msrp: 2899,
     tagline: 'CNC-milled 16-inch OLED enthusiast workstation with vapor-chamber cooling',
     architecture: 'Core Ultra / Blackwell',
     processNode: 'TSMC 3nm / 4N',
@@ -75,10 +75,10 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 4.0',
     },
     retailers: [
-      { retailer: 'B&H Photo', priceCents: 259900n, shippingCents: 0n, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:20:00Z' },
-      { retailer: 'Best Buy', priceCents: 264900n, shippingCents: 0n, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:18:00Z' },
-      { retailer: 'Micro Center', priceCents: 257900n, shippingCents: 1500n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:15:00Z' },
-      { retailer: 'ASUS Direct', priceCents: 279900n, shippingCents: 0n, inStock: true, url: 'https://asus.com', updatedAt: '2026-12-05T10:55:00Z' },
+      { retailer: 'B&H Photo', price: 2599, shipping: 0, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'Best Buy', price: 2649, shipping: 0, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:18:00Z' },
+      { retailer: 'Micro Center', price: 2579, shipping: 15, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:15:00Z' },
+      { retailer: 'ASUS Direct', price: 2799, shipping: 0, inStock: true, url: 'https://asus.com', updatedAt: '2026-12-05T10:55:00Z' },
     ],
     priceHistory: buildPriceHistory(
       2899,
@@ -94,7 +94,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     brand: 'Apple',
     category: 'laptop',
     releaseQuarter: 'Q4 2025',
-    msrpCents: 399900n,
+    msrp: 3999,
     tagline: '546 GB/s unified memory bandwidth mobile studio powerhouse',
     architecture: 'M4 Max ARMv9',
     processNode: 'TSMC N3E',
@@ -121,9 +121,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       refreshRateHz: 120,
     },
     retailers: [
-      { retailer: 'B&H Photo', priceCents: 369900n, shippingCents: 0n, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Amazon', priceCents: 374900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:22:00Z' },
-      { retailer: 'Apple Direct', priceCents: 399900n, shippingCents: 0n, inStock: true, url: 'https://apple.com', updatedAt: '2026-12-05T11:00:00Z' },
+      { retailer: 'B&H Photo', price: 3699, shipping: 0, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Amazon', price: 3749, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:22:00Z' },
+      { retailer: 'Apple Direct', price: 3999, shipping: 0, inStock: true, url: 'https://apple.com', updatedAt: '2026-12-05T11:00:00Z' },
     ],
     priceHistory: buildPriceHistory(
       3999,
@@ -139,7 +139,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     brand: 'Samsung',
     category: 'phone',
     releaseQuarter: 'Q1 2026',
-    msrpCents: 141900n,
+    msrp: 1419,
     tagline: 'Grade-5 titanium flagship with 200MP optical array and sustained 3nm silicon',
     architecture: 'Snapdragon 8 Elite Gen 2',
     processNode: 'TSMC 3nm N3P',
@@ -165,9 +165,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       refreshRateHz: 120,
     },
     retailers: [
-      { retailer: 'Amazon', priceCents: 118900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Best Buy', priceCents: 121900n, shippingCents: 0n, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:19:00Z' },
-      { retailer: 'Samsung Direct', priceCents: 129900n, shippingCents: 0n, inStock: true, url: 'https://samsung.com', updatedAt: '2026-12-05T11:10:00Z' },
+      { retailer: 'Amazon', price: 1189, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Best Buy', price: 1219, shipping: 0, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:19:00Z' },
+      { retailer: 'Samsung Direct', price: 1299, shipping: 0, inStock: true, url: 'https://samsung.com', updatedAt: '2026-12-05T11:10:00Z' },
     ],
     priceHistory: buildPriceHistory(
       1419,
@@ -183,7 +183,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     brand: 'Apple',
     category: 'phone',
     releaseQuarter: 'Q3 2025',
-    msrpCents: 139900n,
+    msrp: 1399,
     tagline: 'A19 Pro vapor-cooled mobile silicon with ProRes RAW USB-3 pipeline',
     architecture: 'A19 Pro ARMv9',
     processNode: 'TSMC N3P',
@@ -207,8 +207,8 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       refreshRateHz: 120,
     },
     retailers: [
-      { retailer: 'Best Buy', priceCents: 132900n, shippingCents: 0n, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:20:00Z' },
-      { retailer: 'Apple Direct', priceCents: 139900n, shippingCents: 0n, inStock: true, url: 'https://apple.com', updatedAt: '2026-12-05T11:05:00Z' },
+      { retailer: 'Best Buy', price: 1329, shipping: 0, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'Apple Direct', price: 1399, shipping: 0, inStock: true, url: 'https://apple.com', updatedAt: '2026-12-05T11:05:00Z' },
     ],
     priceHistory: buildPriceHistory(
       1399,
@@ -224,7 +224,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     brand: 'Sony',
     category: 'console',
     releaseQuarter: 'Q4 2024',
-    msrpCents: 69900n,
+    msrp: 699,
     tagline: 'Upgraded RDNA ray-tracing console with PSSR ML upscaling and Wi-Fi 7',
     architecture: 'Zen 2 / RDNA 3.5 Hybrid',
     processNode: 'TSMC 4nm',
@@ -249,9 +249,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 4.0',
     },
     retailers: [
-      { retailer: 'Best Buy', priceCents: 64900n, shippingCents: 0n, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:24:00Z' },
-      { retailer: 'Amazon', priceCents: 65900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:21:00Z' },
-      { retailer: 'PlayStation Direct', priceCents: 69900n, shippingCents: 0n, inStock: true, url: 'https://direct.playstation.com', updatedAt: '2026-12-05T10:50:00Z' },
+      { retailer: 'Best Buy', price: 649, shipping: 0, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:24:00Z' },
+      { retailer: 'Amazon', price: 659, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:21:00Z' },
+      { retailer: 'PlayStation Direct', price: 699, shipping: 0, inStock: true, url: 'https://direct.playstation.com', updatedAt: '2026-12-05T10:50:00Z' },
     ],
     priceHistory: buildPriceHistory(
       699,
@@ -267,7 +267,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     brand: 'Valve',
     category: 'console',
     releaseQuarter: 'Q4 2024',
-    msrpCents: 64900n,
+    msrp: 649,
     tagline: '90Hz HDR OLED portable Linux PC with 6nm Sephiroth APU and full repairability',
     architecture: 'Zen 2 / RDNA 2',
     processNode: 'TSMC 6nm',
@@ -290,7 +290,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       refreshRateHz: 90,
     },
     retailers: [
-      { retailer: 'Steam Direct', priceCents: 64900n, shippingCents: 0n, inStock: true, url: 'https://store.steampowered.com', updatedAt: '2026-12-05T11:10:00Z' },
+      { retailer: 'Steam Direct', price: 649, shipping: 0, inStock: true, url: 'https://store.steampowered.com', updatedAt: '2026-12-05T11:10:00Z' },
     ],
     priceHistory: buildPriceHistory(
       649,
@@ -308,7 +308,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'cpu',
     releaseQuarter: 'Q1 2025',
-    msrpCents: 69900n,
+    msrp: 699,
     tagline: '16-core Zen 5 flagship with 2nd-gen 3D V-Cache placed underneath compute silicon',
     architecture: 'Zen 5 (Granite Ridge)',
     processNode: 'TSMC 4nm FinFET',
@@ -334,10 +334,10 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 5.0',
     },
     retailers: [
-      { retailer: 'Micro Center', priceCents: 61900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:26:00Z' },
-      { retailer: 'Newegg', priceCents: 63900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:24:00Z' },
-      { retailer: 'Amazon', priceCents: 64400n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:19:00Z' },
-      { retailer: 'B&H Photo', priceCents: 64900n, shippingCents: 0n, inStock: false, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:02:00Z' },
+      { retailer: 'Micro Center', price: 619, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:26:00Z' },
+      { retailer: 'Newegg', price: 639, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:24:00Z' },
+      { retailer: 'Amazon', price: 644, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:19:00Z' },
+      { retailer: 'B&H Photo', price: 649, shipping: 0, inStock: false, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:02:00Z' },
     ],
     priceHistory: buildPriceHistory(
       699,
@@ -354,7 +354,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'cpu',
     releaseQuarter: 'Q4 2024',
-    msrpCents: 47900n,
+    msrp: 479,
     tagline: '8-core single-CCD gaming benchmark leader with zero cross-CCD latency',
     architecture: 'Zen 5 (Granite Ridge)',
     processNode: 'TSMC 4nm FinFET',
@@ -379,9 +379,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 5.0',
     },
     retailers: [
-      { retailer: 'Micro Center', priceCents: 42900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Amazon', priceCents: 44900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:20:00Z' },
-      { retailer: 'Newegg', priceCents: 45400n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:15:00Z' },
+      { retailer: 'Micro Center', price: 429, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Amazon', price: 449, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'Newegg', price: 454, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:15:00Z' },
     ],
     priceHistory: buildPriceHistory(
       479,
@@ -398,7 +398,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'cpu',
     releaseQuarter: 'Q4 2024',
-    msrpCents: 58900n,
+    msrp: 589,
     tagline: '24-core Arrow Lake-S desktop processor engineered for high-efficiency multi-thread throughput',
     architecture: 'Arrow Lake-S (Core Ultra)',
     processNode: 'TSMC N3B Compute Tile',
@@ -422,9 +422,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 5.0',
     },
     retailers: [
-      { retailer: 'Newegg', priceCents: 51900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Micro Center', priceCents: 50900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:23:00Z' },
-      { retailer: 'Amazon', priceCents: 52900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:18:00Z' },
+      { retailer: 'Newegg', price: 519, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Micro Center', price: 509, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:23:00Z' },
+      { retailer: 'Amazon', price: 529, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:18:00Z' },
     ],
     priceHistory: buildPriceHistory(
       589,
@@ -441,7 +441,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'gpu',
     releaseQuarter: 'Q1 2025',
-    msrpCents: 199900n,
+    msrp: 1999,
     tagline: '32GB GDDR7 512-bit Blackwell flagship in a dual-slot double-flow-through chassis',
     architecture: 'Blackwell (GB202)',
     processNode: 'TSMC 4NP',
@@ -466,9 +466,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       vramGb: 32,
     },
     retailers: [
-      { retailer: 'Best Buy', priceCents: 199900n, shippingCents: 0n, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:27:00Z' },
-      { retailer: 'Micro Center', priceCents: 199900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:22:00Z' },
-      { retailer: 'Newegg', priceCents: 208900n, shippingCents: 1200n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:19:00Z' },
+      { retailer: 'Best Buy', price: 1999, shipping: 0, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:27:00Z' },
+      { retailer: 'Micro Center', price: 1999, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:22:00Z' },
+      { retailer: 'Newegg', price: 2089, shipping: 12, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:19:00Z' },
     ],
     priceHistory: buildPriceHistory(
       1999,
@@ -485,7 +485,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'gpu',
     releaseQuarter: 'Q1 2025',
-    msrpCents: 109900n,
+    msrp: 1099,
     tagline: '348mm die-cast shroud triple-axial Blackwell card built for quiet 4K high-refresh rigs',
     architecture: 'Blackwell (GB203)',
     processNode: 'TSMC 4NP',
@@ -509,9 +509,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       vramGb: 16,
     },
     retailers: [
-      { retailer: 'Micro Center', priceCents: 98900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Newegg', priceCents: 101900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:22:00Z' },
-      { retailer: 'Amazon', priceCents: 102900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:18:00Z' },
+      { retailer: 'Micro Center', price: 989, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Newegg', price: 1019, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:22:00Z' },
+      { retailer: 'Amazon', price: 1029, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:18:00Z' },
     ],
     priceHistory: buildPriceHistory(
       1099,
@@ -528,7 +528,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'gpu',
     releaseQuarter: 'Q1 2025',
-    msrpCents: 59900n,
+    msrp: 599,
     tagline: 'RDNA 4 enthusiast sweet-spot GPU with FSR 4 ML upscaling and 16GB frame buffer',
     architecture: 'RDNA 4 (Navi 48)',
     processNode: 'TSMC 4nm',
@@ -551,9 +551,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       vramGb: 16,
     },
     retailers: [
-      { retailer: 'Newegg', priceCents: 54900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:24:00Z' },
-      { retailer: 'Micro Center', priceCents: 53900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:20:00Z' },
-      { retailer: 'B&H Photo', priceCents: 56900n, shippingCents: 0n, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:10:00Z' },
+      { retailer: 'Newegg', price: 549, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:24:00Z' },
+      { retailer: 'Micro Center', price: 539, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'B&H Photo', price: 569, shipping: 0, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:10:00Z' },
     ],
     priceHistory: buildPriceHistory(
       599,
@@ -570,7 +570,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'motherboard',
     releaseQuarter: 'Q1 2025',
-    msrpCents: 29900n,
+    msrp: 299,
     tagline: 'No-nonsense 14+2+1 80A VRM AM5 ATX board with dual USB4 and unshared PCIe 5.0 lanes',
     architecture: 'AMD X870E',
     processNode: '8-Layer 2oz Copper PCB',
@@ -596,9 +596,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 5.0',
     },
     retailers: [
-      { retailer: 'Newegg', priceCents: 26900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Amazon', priceCents: 27400n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:20:00Z' },
-      { retailer: 'Micro Center', priceCents: 25900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:18:00Z' },
+      { retailer: 'Newegg', price: 269, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Amazon', price: 274, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'Micro Center', price: 259, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:18:00Z' },
     ],
     priceHistory: buildPriceHistory(
       299,
@@ -615,7 +615,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'motherboard',
     releaseQuarter: 'Q4 2024',
-    msrpCents: 49900n,
+    msrp: 499,
     tagline: 'LGA1851 workstation ATX motherboard featuring 10GbE Marvell LAN and dual Thunderbolt 5',
     architecture: 'Intel Z890',
     processNode: '8-Layer Server-Grade PCB',
@@ -639,8 +639,8 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 5.0',
     },
     retailers: [
-      { retailer: 'B&H Photo', priceCents: 44900n, shippingCents: 0n, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Amazon', priceCents: 45900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'B&H Photo', price: 449, shipping: 0, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Amazon', price: 459, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:20:00Z' },
     ],
     priceHistory: buildPriceHistory(
       499,
@@ -657,7 +657,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'ram',
     releaseQuarter: 'Q2 2025',
-    msrpCents: 23900n,
+    msrp: 239,
     tagline: 'Ultra-low-latency SK Hynix A-die low-profile DDR5 kit tuned for 1:1 UCLK EXPO operation',
     architecture: 'SK Hynix A-Die DDR5',
     processNode: '33mm Low-Profile Heatspreader',
@@ -675,9 +675,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       memorySpeedMt: 6000,
     },
     retailers: [
-      { retailer: 'Newegg', priceCents: 19900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Micro Center', priceCents: 19400n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:22:00Z' },
-      { retailer: 'Amazon', priceCents: 20400n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:18:00Z' },
+      { retailer: 'Newegg', price: 199, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Micro Center', price: 194, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:22:00Z' },
+      { retailer: 'Amazon', price: 204, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:18:00Z' },
     ],
     priceHistory: buildPriceHistory(
       239,
@@ -694,7 +694,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'psu',
     releaseQuarter: 'Q1 2025',
-    msrpCents: 27900n,
+    msrp: 279,
     tagline: 'Cybenetics Platinum digital telemetry PSU with native dual 12V-2x6 600W cabling',
     architecture: 'ATX 3.1 / PCIe 5.1',
     processNode: '105°C Japanese Electrolytics',
@@ -713,9 +713,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       psuEfficiency: 'Platinum ATX 3.1',
     },
     retailers: [
-      { retailer: 'Amazon', priceCents: 23900n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:24:00Z' },
-      { retailer: 'Newegg', priceCents: 24400n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:19:00Z' },
-      { retailer: 'Best Buy', priceCents: 24900n, shippingCents: 0n, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:15:00Z' },
+      { retailer: 'Amazon', price: 239, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:24:00Z' },
+      { retailer: 'Newegg', price: 244, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:19:00Z' },
+      { retailer: 'Best Buy', price: 249, shipping: 0, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:15:00Z' },
     ],
     priceHistory: buildPriceHistory(
       279,
@@ -732,7 +732,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'psu',
     releaseQuarter: 'Q4 2024',
-    msrpCents: 10900n,
+    msrp: 109,
     tagline: 'Compact 140mm modular Gold PSU sized for mid-range and SFF-friendly ATX rigs',
     architecture: 'ATX 3.1 / PCIe 5.1',
     processNode: 'Compact 140mm Chassis',
@@ -750,8 +750,8 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       psuEfficiency: 'Gold ATX 3.1',
     },
     retailers: [
-      { retailer: 'Amazon', priceCents: 9400n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Best Buy', priceCents: 9900n, shippingCents: 0n, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:18:00Z' },
+      { retailer: 'Amazon', price: 94, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Best Buy', price: 99, shipping: 0, inStock: true, url: 'https://bestbuy.com', updatedAt: '2026-12-05T11:18:00Z' },
     ],
     priceHistory: buildPriceHistory(
       109,
@@ -768,7 +768,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'case',
     releaseQuarter: 'Q2 2024',
-    msrpCents: 17900n,
+    msrp: 179,
     tagline: 'Full-airflow Scandinavian walnut & perforated steel tower with 413mm GPU clearance',
     architecture: 'High-Airflow Full Tower',
     processNode: 'Steel / Walnut / Fine Mesh',
@@ -788,9 +788,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       maxGpuLengthMm: 413,
     },
     retailers: [
-      { retailer: 'Newegg', priceCents: 16400n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'B&H Photo', priceCents: 16900n, shippingCents: 0n, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:20:00Z' },
-      { retailer: 'Amazon', priceCents: 17400n, shippingCents: 0n, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:12:00Z' },
+      { retailer: 'Newegg', price: 164, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'B&H Photo', price: 169, shipping: 0, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'Amazon', price: 174, shipping: 0, inStock: true, url: 'https://amazon.com', updatedAt: '2026-12-05T11:12:00Z' },
     ],
     priceHistory: buildPriceHistory(
       179,
@@ -807,7 +807,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     category: 'component',
     componentType: 'case',
     releaseQuarter: 'Q1 2025',
-    msrpCents: 14900n,
+    msrp: 149,
     tagline: 'CNC-anodized compact chassis for Mini-ITX & Micro-ATX footprints with strict 325mm GPU ceiling',
     architecture: 'Compact Airflow SFF',
     processNode: 'CNC Anodized Aluminum',
@@ -826,8 +826,8 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       maxGpuLengthMm: 325,
     },
     retailers: [
-      { retailer: 'Micro Center', priceCents: 13900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:25:00Z' },
-      { retailer: 'Newegg', priceCents: 14900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:15:00Z' },
+      { retailer: 'Micro Center', price: 139, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:25:00Z' },
+      { retailer: 'Newegg', price: 149, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:15:00Z' },
     ],
     priceHistory: buildPriceHistory(
       149,
@@ -843,7 +843,7 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
     brand: 'Framework',
     category: 'laptop',
     releaseQuarter: 'Q2 2026',
-    msrpCents: 219900n,
+    msrp: 2199,
     tagline: 'Fully modular 16-inch workstation with user-replaceable DDR5 SO-DIMM, dual M.2 NVMe, and swappable GPU Expansion Bay',
     architecture: 'Zen 5 / RDNA 3.5 + Modular Bay',
     processNode: 'TSMC 4nm',
@@ -871,9 +871,9 @@ export const INITIAL_CATALOGUE: HardwareProduct[] = [
       pcieVersion: 'PCIe 4.0',
     },
     retailers: [
-      { retailer: 'B&H Photo', priceCents: 204900n, shippingCents: 0n, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:24:00Z' },
-      { retailer: 'Micro Center', priceCents: 199900n, shippingCents: 0n, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:20:00Z' },
-      { retailer: 'Newegg', priceCents: 209900n, shippingCents: 0n, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:10:00Z' },
+      { retailer: 'B&H Photo', price: 2049, shipping: 0, inStock: true, url: 'https://bhphotovideo.com', updatedAt: '2026-12-05T11:24:00Z' },
+      { retailer: 'Micro Center', price: 1999, shipping: 0, inStock: true, url: 'https://microcenter.com', updatedAt: '2026-12-05T11:20:00Z' },
+      { retailer: 'Newegg', price: 2099, shipping: 0, inStock: true, url: 'https://newegg.com', updatedAt: '2026-12-05T11:10:00Z' },
     ],
     priceHistory: buildPriceHistory(
       2199,
@@ -1097,7 +1097,7 @@ export const INITIAL_COMPATIBILITY_REPORTS: CommunityCompatibilityReport[] = [
     partIds: ['gpu-rtx-5090-fe', 'psu-corsair-hx1200i-atx31', 'case-fractal-north-xl'],
     partSummary: 'RTX 5090 FE + Corsair HX1200i ATX 3.1 + Fractal North XL Mesh',
     verdict: 'verified_fit',
-    biosOrFirmwareNote: 'Use native Corsair 12V-2x6 cable directly--avoid 4x8-pin adapter.',
+    biosOrFirmwareNote: 'Use native Corsair 12V-2x6 cable directly-avoid 4x8-pin adapter.',
     notes: '109mm front clearance left for a 360mm front radiator. Double-flow-through exhaust aligns directly with top 140mm exhaust fans.',
     submittedBy: 'd.kovacs',
     submittedAt: '2026-12-03T10:15:00Z',
@@ -1108,7 +1108,7 @@ export const INITIAL_COMPATIBILITY_REPORTS: CommunityCompatibilityReport[] = [
     partIds: ['gpu-rtx-5080-tuf', 'case-formd-t1-compact'],
     partSummary: 'ASUS TUF RTX 5080 OC (348mm) + Compact Mesh SFF (325mm Max)',
     verdict: 'incompatible',
-    biosOrFirmwareNote: 'Physical interference with front bulkhead--requires >= 355mm chassis.',
+    biosOrFirmwareNote: 'Physical interference with front bulkhead-requires >= 355mm chassis.',
     notes: 'TUF cooler shroud extends 23mm beyond the front spine. Choose RTX 5090 FE (304mm) or RX 9070 XT (288mm) for this enclosure.',
     submittedBy: 'r.chen',
     submittedAt: '2026-11-29T20:10:00Z',
@@ -1120,7 +1120,7 @@ export const INITIAL_COMPATIBILITY_REPORTS: CommunityCompatibilityReport[] = [
     partSummary: 'Core Ultra 9 285K + ASUS ProArt Z890-Creator + Corsair HX1200i',
     verdict: 'tight_clearance',
     biosOrFirmwareNote: 'Flash BIOS 1402 for CUDIMM 7200+ stability and updated microcode 0x114.',
-    notes: 'Dual EPS 8-pin headers sit tight against top 360mm AIO radiators in mid-towers--plug EPS cables into board prior to radiator mount.',
+    notes: 'Dual EPS 8-pin headers sit tight against top 360mm AIO radiators in mid-towers-plug EPS cables into board prior to radiator mount.',
     submittedBy: 'm.takahashi',
     submittedAt: '2026-12-02T12:30:00Z',
     helpfulVotes: 19,
@@ -1194,7 +1194,7 @@ export const INITIAL_COMMUNITY_BUILDS: CommunityBuild[] = [
     author: 'd.kovacs',
     useCase: '4K Gaming',
     summary:
-      'Combines the 9800X3D gaming lead with the triple-slot ASUS TUF RTX 5080 OC on Quiet BIOS--stays under 33 dBA in sustained ray-traced sessions.',
+      'Combines the 9800X3D gaming lead with the triple-slot ASUS TUF RTX 5080 OC on Quiet BIOS-stays under 33 dBA in sustained ray-traced sessions.',
     build: {
       name: 'Blackwell RTX 5080 Low-Noise Gaming',
       cpuId: 'cpu-ryzen-7-9800x3d',

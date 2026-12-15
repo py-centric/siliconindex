@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { analyzePcBuild } from './compatibility.ts';
-import { collectBuildExportRows, generateBuildMarkdown, slugifyBuildFilename } from './buildExport.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import { analyzePcBuild } from './compatibility';
+import {
+  collectBuildExportRows,
+  generateBuildMarkdown,
+  slugifyBuildFilename,
+} from './buildExport';
 
 const SAMPLE_BUILD = {
   name: 'AM5 4K Flagship',
@@ -27,7 +31,7 @@ test('generateBuildMarkdown produces valid Markdown table, totals, and compatibi
   const analysis = analyzePcBuild(SAMPLE_BUILD, INITIAL_CATALOGUE);
   const md = generateBuildMarkdown(SAMPLE_BUILD, INITIAL_CATALOGUE, analysis, 'ZA');
 
-  assert.ok(md.includes('## AM5 4K Flagship -- SiliconIndex PC Build'));
+  assert.ok(md.includes('## AM5 4K Flagship - SiliconIndex PC Build'));
   assert.ok(md.includes('South Africa (ZAR'));
   assert.ok(md.includes('| Component | Selected Hardware | Key Spec | Best Retailer | Landed Price |'));
   assert.ok(md.includes('AMD Ryzen 9 9950X3D'));

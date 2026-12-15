@@ -1,7 +1,17 @@
-import type { ComponentType, HardwareProduct, PcBuildSelection, RegionCode } from '../types/hardware.ts';
-import { analyzePcBuild } from './compatibility.ts';
-import { getBestOffer, getOfferTotal } from './pricing.ts';
-import { convertUsdToRegion, formatLocalAmount, getRegionConfig, localizeRetailerName } from './regions.ts';
+import {
+  ComponentType,
+  HardwareProduct,
+  PcBuildSelection,
+  RegionCode,
+} from '../types/hardware';
+import { analyzePcBuild } from './compatibility';
+import { getBestOffer, getOfferTotal } from './pricing';
+import {
+  convertUsdToRegion,
+  formatLocalAmount,
+  getRegionConfig,
+  localizeRetailerName,
+} from './regions';
 
 export type UsTaxProfileId = 'US-OR' | 'US-TX' | 'US-NY' | 'US-CA';
 
@@ -51,13 +61,13 @@ export interface BuildCostLineItem {
   productName: string;
   brand: string;
   lowestRetailer: string;
-  basePriceCents: bigint;
-  shippingCents: bigint;
-  lowestTotalCents: bigint;
-  highestRetailerTotalCents: bigint;
-  msrpCents: bigint;
-  msrpSavingsCents: bigint;
-  retailerSpreadSavingsCents: bigint;
+  basePriceUsd: number;
+  shippingUsd: number;
+  lowestTotalUsd: number;
+  highestRetailerTotalUsd: number;
+  msrpUsd: number;
+  msrpSavingsUsd: number;
+  retailerSpreadSavingsUsd: number;
   inStock: boolean;
   localizedPriceFormatted: string;
 }
@@ -72,17 +82,17 @@ export interface RegionalTaxImpactRow {
   preTaxLocalFormatted: string;
   estimatedTaxLocalFormatted: string;
   grandTotalLocalFormatted: string;
-  grandTotalUsdEquivalentCents: bigint;
+  grandTotalUsdEquivalent: number;
 }
 
 export interface BuildCostAndTaxReport {
   lineItems: BuildCostLineItem[];
   installedSlotCount: number;
-  subtotalCents: bigint;
-  shippingTotalCents: bigint;
-  combinedMsrpCents: bigint;
-  msrpSavingsCents: bigint;
-  retailerArbitrageSavingsCents: bigint;
+  subtotalUsd: number;
+  shippingTotalUsd: number;
+  combinedMsrpUsd: number;
+  msrpSavingsUsd: number;
+  retailerArbitrageSavingsUsd: number;
   activeRegion: RegionCode;
   activeTaxRatePct: number;
   activeTaxLabel: string;
@@ -90,8 +100,8 @@ export interface BuildCostAndTaxReport {
   preTaxFormatted: string;
   estimatedTaxFormatted: string;
   grandTotalFormatted: string;
-  estimatedTaxCents: bigint;
-  grandTotalCents: bigint;
+  estimatedTaxUsd: number;
+  grandTotalUsd: number;
   uniqueRetailers: string[];
   regionalTaxImpacts: RegionalTaxImpactRow[];
 }
@@ -109,19 +119,13 @@ const SLOT_ORDER: Array<{
   { slot: 'case', label: 'PC Case / Chassis', getKey: (b) => b.caseId },
 ];
 
-const REGIONAL_VAT_RATES: Record<RegionCode, { ratePct: number; rateBps: bigint; label: string; mode: 'additive' | 'inclusive' }> = {
-  US: { ratePct: 8.25, rateBps: 825n, label: 'US State & Local Sales Tax', mode: 'additive' },
-  ZA: { ratePct: 15.0, rateBps: 1500n, label: 'South Africa 15% VAT + Import Duty', mode: 'inclusive' },
-  GB: { ratePct: 20.0, rateBps: 2000n, label: 'United Kingdom 20% HMRC VAT', mode: 'inclusive' },
-  EU: { ratePct: 20.0, rateBps: 2000n, label: 'European Union ~20% Standard VAT', mode: 'inclusive' },
-  AU: { ratePct: 10.0, rateBps: 1000n, label: 'Australia 10% GST', mode: 'inclusive' },
+const REGIONAL_VAT_RATES: Record<RegionCode, { ratePct: number; label: string; mode: 'additive' | 'inclusive' }> = {
+  US: { ratePct: 8.25, label: 'US State & Local Sales Tax', mode: 'additive' },
+  ZA: { ratePct: 15.0, label: 'South Africa 15% VAT + Import Duty', mode: 'inclusive' },
+  GB: { ratePct: 20.0, label: 'United Kingdom 20% HMRC VAT', mode: 'inclusive' },
+  EU: { ratePct: 20.0, label: 'European Union ~20% Standard VAT', mode: 'inclusive' },
+  AU: { ratePct: 10.0, label: 'Australia 10% GST', mode: 'inclusive' },
 };
-
-function mulBpsRounded(amountCents: bigint, bps: bigint, denom: bigint = 10_000n): bigint {
-  return amountCents >= 0n
-    ? (amountCents * bps + denom / 2n) / denom
-    : -((-amountCents * bps + denom / 2n) / denom);
-}
 
 export function calculateBuildTotalCostWithTax(
   selection: PcBuildSelection,
@@ -139,24 +143,13 @@ export function calculateBuildTotalCostWithTax(
     if (!prod) continue;
 
     const best = getBestOffer(prod);
-    const highestOfferTotalCents =
+    const highestOfferTotal =
       prod.retailers.length > 0
-        ? prod.retailers.reduce(
-            (max, r) => {
-              const t = getOfferTotal(r);
-              return t > max ? t : max;
-            },
-            0n
-          )
-        : prod.msrpCents;
+        ? Math.max(...prod.retailers.map((r) => getOfferTotal(r)))
+        : prod.msrp;
 
     const localizedRetailer = localizeRetailerName(best.retailer, region);
-    const localAmountCents = convertUsdToRegion(best.totalPriceCents, region);
-    const msrpSavings = prod.msrpCents > best.totalPriceCents ? prod.msrpCents - best.totalPriceCents : 0n;
-    const spreadSavings =
-      highestOfferTotalCents > best.totalPriceCents
-        ? highestOfferTotalCents - best.totalPriceCents
-        : 0n;
+    const localAmount = convertUsdToRegion(best.totalPrice, region);
 
     lineItems.push({
       slot: s.slot,
@@ -165,25 +158,25 @@ export function calculateBuildTotalCostWithTax(
       productName: prod.name,
       brand: prod.brand,
       lowestRetailer: localizedRetailer,
-      basePriceCents: best.priceCents,
-      shippingCents: best.shippingCents,
-      lowestTotalCents: best.totalPriceCents,
-      highestRetailerTotalCents: highestOfferTotalCents,
-      msrpCents: prod.msrpCents,
-      msrpSavingsCents: msrpSavings,
-      retailerSpreadSavingsCents: spreadSavings,
+      basePriceUsd: best.price,
+      shippingUsd: best.shipping,
+      lowestTotalUsd: best.totalPrice,
+      highestRetailerTotalUsd: highestOfferTotal,
+      msrpUsd: prod.msrp,
+      msrpSavingsUsd: Math.max(0, prod.msrp - best.totalPrice),
+      retailerSpreadSavingsUsd: Math.max(0, highestOfferTotal - best.totalPrice),
       inStock: best.inStock,
-      localizedPriceFormatted: formatLocalAmount(localAmountCents, region),
+      localizedPriceFormatted: formatLocalAmount(localAmount, region),
     });
   }
 
-  const subtotalCents = lineItems.reduce((acc, item) => acc + item.lowestTotalCents, 0n);
-  const shippingTotalCents = lineItems.reduce((acc, item) => acc + item.shippingCents, 0n);
-  const combinedMsrpCents = lineItems.reduce((acc, item) => acc + item.msrpCents, 0n);
-  const msrpSavingsCents = lineItems.reduce((acc, item) => acc + item.msrpSavingsCents, 0n);
-  const retailerArbitrageSavingsCents = lineItems.reduce(
-    (acc, item) => acc + item.retailerSpreadSavingsCents,
-    0n
+  const subtotalUsd = lineItems.reduce((acc, item) => acc + item.lowestTotalUsd, 0);
+  const shippingTotalUsd = lineItems.reduce((acc, item) => acc + item.shippingUsd, 0);
+  const combinedMsrpUsd = lineItems.reduce((acc, item) => acc + item.msrpUsd, 0);
+  const msrpSavingsUsd = lineItems.reduce((acc, item) => acc + item.msrpSavingsUsd, 0);
+  const retailerArbitrageSavingsUsd = lineItems.reduce(
+    (acc, item) => acc + item.retailerSpreadSavingsUsd,
+    0
   );
 
   const usProfile =
@@ -199,9 +192,8 @@ export function calculateBuildTotalCostWithTax(
 
     if (rCode === 'US') {
       const ratePct = usProfile.ratePct;
-      const rateBps = BigInt(Math.round(ratePct * 100));
-      const taxCents = mulBpsRounded(subtotalCents, rateBps);
-      const grandCents = subtotalCents + taxCents;
+      const taxUsd = Math.round(subtotalUsd * (ratePct / 100));
+      const grandUsd = subtotalUsd + taxUsd;
       return {
         regionCode: 'US',
         regionName: `${cfg.name} (${usProfile.shortLabel})`,
@@ -209,22 +201,19 @@ export function calculateBuildTotalCostWithTax(
         taxLabel: usProfile.label,
         effectiveTaxRatePct: ratePct,
         taxMode: 'additive',
-        preTaxLocalFormatted: formatLocalAmount(subtotalCents, 'US'),
-        estimatedTaxLocalFormatted: formatLocalAmount(taxCents, 'US'),
-        grandTotalLocalFormatted: formatLocalAmount(grandCents, 'US'),
-        grandTotalUsdEquivalentCents: grandCents,
+        preTaxLocalFormatted: formatLocalAmount(subtotalUsd, 'US'),
+        estimatedTaxLocalFormatted: formatLocalAmount(taxUsd, 'US'),
+        grandTotalLocalFormatted: formatLocalAmount(grandUsd, 'US'),
+        grandTotalUsdEquivalent: grandUsd,
       };
     }
 
-    const grandLocalCents = convertUsdToRegion(subtotalCents, rCode);
-    const preTaxLocalCents = mulBpsRounded(
-      grandLocalCents,
-      10_000n,
-      10_000n + vatMeta.rateBps
-    );
-    const embeddedTaxLocalCents =
-      grandLocalCents > preTaxLocalCents ? grandLocalCents - preTaxLocalCents : 0n;
-    const grandUsdEquivCents = mulBpsRounded(subtotalCents, cfg.vatImportFactorBps);
+    // For VAT/GST-inclusive regions (ZA, GB, EU, AU), convertUsdToRegion includes VAT & import factor
+    const grandLocal = convertUsdToRegion(subtotalUsd, rCode);
+    const rateFraction = vatMeta.ratePct / 100;
+    const preTaxLocal = Math.round(grandLocal / (1 + rateFraction));
+    const embeddedTaxLocal = Math.max(0, grandLocal - preTaxLocal);
+    const grandUsdEquiv = Math.round(subtotalUsd * cfg.vatImportFactor);
 
     return {
       regionCode: rCode,
@@ -233,33 +222,35 @@ export function calculateBuildTotalCostWithTax(
       taxLabel: vatMeta.label,
       effectiveTaxRatePct: vatMeta.ratePct,
       taxMode: 'inclusive',
-      preTaxLocalFormatted: formatLocalAmount(preTaxLocalCents, rCode),
-      estimatedTaxLocalFormatted: formatLocalAmount(embeddedTaxLocalCents, rCode),
-      grandTotalLocalFormatted: formatLocalAmount(grandLocalCents, rCode),
-      grandTotalUsdEquivalentCents: grandUsdEquivCents,
+      preTaxLocalFormatted: formatLocalAmount(preTaxLocal, rCode),
+      estimatedTaxLocalFormatted: formatLocalAmount(embeddedTaxLocal, rCode),
+      grandTotalLocalFormatted: formatLocalAmount(grandLocal, rCode),
+      grandTotalUsdEquivalent: grandUsdEquiv,
     };
   });
 
   const activeImpact =
     regionalTaxImpacts.find((r) => r.regionCode === region) ?? regionalTaxImpacts[0];
 
-  const usRateBps = BigInt(Math.round(usProfile.ratePct * 100));
-  const estimatedTaxCents =
+  const estimatedTaxUsd =
     region === 'US'
-      ? mulBpsRounded(subtotalCents, usRateBps)
-      : mulBpsRounded(subtotalCents, getRegionConfig(region).vatImportFactorBps - 10_000n);
+      ? Math.round(subtotalUsd * (usProfile.ratePct / 100))
+      : Math.round(
+          subtotalUsd *
+            (getRegionConfig(region).vatImportFactor - 1)
+        );
 
-  const grandTotalCents =
-    region === 'US' ? subtotalCents + estimatedTaxCents : activeImpact.grandTotalUsdEquivalentCents;
+  const grandTotalUsd =
+    region === 'US' ? subtotalUsd + estimatedTaxUsd : activeImpact.grandTotalUsdEquivalent;
 
   return {
     lineItems,
     installedSlotCount: lineItems.length,
-    subtotalCents,
-    shippingTotalCents,
-    combinedMsrpCents,
-    msrpSavingsCents,
-    retailerArbitrageSavingsCents,
+    subtotalUsd,
+    shippingTotalUsd,
+    combinedMsrpUsd,
+    msrpSavingsUsd,
+    retailerArbitrageSavingsUsd,
     activeRegion: region,
     activeTaxRatePct: activeImpact.effectiveTaxRatePct,
     activeTaxLabel: activeImpact.taxLabel,
@@ -267,8 +258,8 @@ export function calculateBuildTotalCostWithTax(
     preTaxFormatted: activeImpact.preTaxLocalFormatted,
     estimatedTaxFormatted: activeImpact.estimatedTaxLocalFormatted,
     grandTotalFormatted: activeImpact.grandTotalLocalFormatted,
-    estimatedTaxCents,
-    grandTotalCents,
+    estimatedTaxUsd,
+    grandTotalUsd,
     uniqueRetailers,
     regionalTaxImpacts,
   };
@@ -279,11 +270,11 @@ export interface PredictiveSearchSuggestion {
   slot: ComponentType;
   slotLabel: string;
   matchedSpecSnippet: string;
-  lowestPriceCents: bigint;
+  lowestPriceUsd: number;
   lowestRetailer: string;
   localizedPriceFormatted: string;
   currentlyInstalledName: string | null;
-  priceDeltaCents: bigint;
+  priceDeltaUsd: number;
   wattageDelta: number;
   isAlreadyInstalled: boolean;
   compatibilityStatus: 'compatible' | 'warning' | 'incompatible';
@@ -459,7 +450,7 @@ export function searchBuilderComponents(
     const best = getBestOffer(product);
     const installedId = getInstalledProductIdForSlot(currentBuild, slot);
     const installedProd = installedId ? byId.get(installedId) : undefined;
-    const installedBestPriceCents = installedProd ? getBestOffer(installedProd).totalPriceCents : 0n;
+    const installedBestPrice = installedProd ? getBestOffer(installedProd).totalPrice : 0;
 
     const simulatedBuild = applyComponentToBuild(currentBuild, product);
     const simulatedAnalysis = analyzePcBuild(simulatedBuild, catalogue);
@@ -477,14 +468,14 @@ export function searchBuilderComponents(
       slot,
       slotLabel: SLOT_LABELS[slot] || slot.toUpperCase(),
       matchedSpecSnippet,
-      lowestPriceCents: best.totalPriceCents,
+      lowestPriceUsd: best.totalPrice,
       lowestRetailer: localizeRetailerName(best.retailer, region),
       localizedPriceFormatted: formatLocalAmount(
-        convertUsdToRegion(best.totalPriceCents, region),
+        convertUsdToRegion(best.totalPrice, region),
         region
       ),
       currentlyInstalledName: installedProd ? installedProd.name : null,
-      priceDeltaCents: best.totalPriceCents - installedBestPriceCents,
+      priceDeltaUsd: best.totalPrice - installedBestPrice,
       wattageDelta: simulatedAnalysis.estimatedWatts - currentAnalysis.estimatedWatts,
       isAlreadyInstalled: installedId === product.id,
       compatibilityStatus,

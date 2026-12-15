@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE, INITIAL_COMMUNITY_BUILDS } from '../data/catalogue.ts';
-import { filterAndSortCommunityBuilds } from './communityBuilds.ts';
+import { INITIAL_CATALOGUE, INITIAL_COMMUNITY_BUILDS } from '../data/catalogue';
+import { filterAndSortCommunityBuilds } from './communityBuilds';
 
 test('filterAndSortCommunityBuilds sorts by popularity (upvotes) descending by default', () => {
   const results = filterAndSortCommunityBuilds(
@@ -31,5 +31,5 @@ test('filterAndSortCommunityBuilds filters by useCase and search across part nam
     INITIAL_CATALOGUE
   );
   assert.ok(rtx5080Builds.length >= 2);
-  assert.ok(rtx5080Builds[0].analysis.totalPriceCents <= rtx5080Builds[1].analysis.totalPriceCents);
+  assert.ok(rtx5080Builds[0].analysis.totalPrice <= rtx5080Builds[1].analysis.totalPrice);
 });

@@ -1,5 +1,5 @@
-import type { HardwareProduct, PcBuildSelection } from '../types/hardware.ts';
-import { getBestOffer } from './pricing.ts';
+import type { HardwareProduct, PcBuildSelection } from '../types/hardware';
+import { getBestOffer } from './pricing';
 
 export type IssueSeverity = 'error' | 'warning' | 'pass';
 
@@ -18,19 +18,19 @@ export interface BuildTierSummary {
   isFinished: boolean;
   selectedCoreSlots: number;
   totalCoreSlots: number;
-  combinedMsrpCents: bigint;
+  combinedMsrp: number;
   tier: BuildTierLabel;
   description: string;
 }
 
 export interface MarketCostTierSummary {
   tier: MarketCostTierLabel;
-  marketTotalCents: bigint;
+  marketTotalUsd: number;
   selectedCoreSlots: number;
   totalCoreSlots: number;
   progressPct: number; // 0-100 aligned across 4 tier segments
   nextTier: MarketCostTierLabel | null;
-  amountToNextTierCents: bigint | null;
+  amountToNextTierUsd: number | null;
 }
 
 export interface CompatibilityScoreSummary {
@@ -82,8 +82,8 @@ export interface BuildAnalysis {
   estimatedWatts: number;
   recommendedPsuWatts: number;
   selectedPsuWatts: number | null;
-  totalPriceCents: bigint;
-  combinedMsrpCents: bigint;
+  totalPrice: number;
+  combinedMsrp: number;
   tierInfo: BuildTierSummary;
   marketCostTier: MarketCostTierSummary;
   compatibilityScore: CompatibilityScoreSummary;
@@ -94,7 +94,7 @@ export interface BuildAnalysis {
 
 export interface UpgradeDelta {
   wattageDelta: number;
-  priceCostCents: bigint;
+  priceCost: number;
   requiresNewMotherboard: boolean;
   requiresNewPsu: boolean;
   requiresNewCase: boolean;
@@ -108,94 +108,91 @@ export interface UpgradeDelta {
 const PLATFORM_BASE_OVERHEAD_WATTS = 115;
 const CORE_BUILD_SLOTS_COUNT = 6;
 
-const MARKET_TIER_ENTRY_MAX_CENTS = 140_000n;
-const MARKET_TIER_MID_MAX_CENTS = 220_000n;
-const MARKET_TIER_HIGH_MAX_CENTS = 320_000n;
-const MARKET_TIER_EXTREME_CAP_CENTS = 400_000n;
+const MARKET_TIER_ENTRY_MAX = 1400;
+const MARKET_TIER_MID_MAX = 2200;
+const MARKET_TIER_HIGH_MAX = 3200;
+const MARKET_TIER_EXTREME_CAP = 4000;
 
 export function classifyMarketCostTier(
-  marketTotalCents: bigint,
+  marketTotalUsd: number,
   selectedCoreSlots: number
 ): MarketCostTierSummary {
-  if (selectedCoreSlots <= 0 || marketTotalCents <= 0n) {
+  if (selectedCoreSlots <= 0 || marketTotalUsd <= 0) {
     return {
       tier: 'Unconfigured',
-      marketTotalCents: 0n,
+      marketTotalUsd: 0,
       selectedCoreSlots: 0,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
       progressPct: 0,
       nextTier: 'Entry',
-      amountToNextTierCents: null,
+      amountToNextTierUsd: null,
     };
   }
 
-  if (marketTotalCents < MARKET_TIER_ENTRY_MAX_CENTS) {
+  if (marketTotalUsd < MARKET_TIER_ENTRY_MAX) {
     const progressPct = Math.max(
       4,
-      Math.round((Number(marketTotalCents) / Number(MARKET_TIER_ENTRY_MAX_CENTS)) * 25)
+      Math.round((marketTotalUsd / MARKET_TIER_ENTRY_MAX) * 25)
     );
-    const diff = MARKET_TIER_ENTRY_MAX_CENTS - marketTotalCents;
     return {
       tier: 'Entry',
-      marketTotalCents,
+      marketTotalUsd,
       selectedCoreSlots,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
       progressPct,
       nextTier: 'Mid-range',
-      amountToNextTierCents: diff > 0n ? diff : 0n,
+      amountToNextTierUsd: Math.max(0, Math.round(MARKET_TIER_ENTRY_MAX - marketTotalUsd)),
     };
   }
 
-  if (marketTotalCents < MARKET_TIER_MID_MAX_CENTS) {
+  if (marketTotalUsd < MARKET_TIER_MID_MAX) {
     const ratio =
-      Number(marketTotalCents - MARKET_TIER_ENTRY_MAX_CENTS) /
-      Number(MARKET_TIER_MID_MAX_CENTS - MARKET_TIER_ENTRY_MAX_CENTS);
-    const diff = MARKET_TIER_MID_MAX_CENTS - marketTotalCents;
+      (marketTotalUsd - MARKET_TIER_ENTRY_MAX) /
+      (MARKET_TIER_MID_MAX - MARKET_TIER_ENTRY_MAX);
     return {
       tier: 'Mid-range',
-      marketTotalCents,
+      marketTotalUsd,
       selectedCoreSlots,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
       progressPct: Math.round(25 + ratio * 25),
       nextTier: 'High-end',
-      amountToNextTierCents: diff > 0n ? diff : 0n,
+      amountToNextTierUsd: Math.max(0, Math.round(MARKET_TIER_MID_MAX - marketTotalUsd)),
     };
   }
 
-  if (marketTotalCents < MARKET_TIER_HIGH_MAX_CENTS) {
+  if (marketTotalUsd < MARKET_TIER_HIGH_MAX) {
     const ratio =
-      Number(marketTotalCents - MARKET_TIER_MID_MAX_CENTS) /
-      Number(MARKET_TIER_HIGH_MAX_CENTS - MARKET_TIER_MID_MAX_CENTS);
-    const diff = MARKET_TIER_HIGH_MAX_CENTS - marketTotalCents;
+      (marketTotalUsd - MARKET_TIER_MID_MAX) /
+      (MARKET_TIER_HIGH_MAX - MARKET_TIER_MID_MAX);
     return {
       tier: 'High-end',
-      marketTotalCents,
+      marketTotalUsd,
       selectedCoreSlots,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
       progressPct: Math.round(50 + ratio * 25),
       nextTier: 'Extreme',
-      amountToNextTierCents: diff > 0n ? diff : 0n,
+      amountToNextTierUsd: Math.max(0, Math.round(MARKET_TIER_HIGH_MAX - marketTotalUsd)),
     };
   }
 
   const ratio = Math.min(
     1,
-    Number(marketTotalCents - MARKET_TIER_HIGH_MAX_CENTS) /
-      Number(MARKET_TIER_EXTREME_CAP_CENTS - MARKET_TIER_HIGH_MAX_CENTS)
+    (marketTotalUsd - MARKET_TIER_HIGH_MAX) /
+      (MARKET_TIER_EXTREME_CAP - MARKET_TIER_HIGH_MAX)
   );
   return {
     tier: 'Extreme',
-    marketTotalCents,
+    marketTotalUsd,
     selectedCoreSlots,
     totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
     progressPct: Math.min(100, Math.round(75 + ratio * 25)),
     nextTier: null,
-    amountToNextTierCents: null,
+    amountToNextTierUsd: null,
   };
 }
 
 export function classifyBuildTier(
-  combinedMsrpCents: bigint,
+  combinedMsrp: number,
   selectedCoreSlots: number
 ): BuildTierSummary {
   const isFinished = selectedCoreSlots >= CORE_BUILD_SLOTS_COUNT;
@@ -204,38 +201,38 @@ export function classifyBuildTier(
       isFinished: false,
       selectedCoreSlots,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
-      combinedMsrpCents,
+      combinedMsrp,
       tier: 'Incomplete',
       description: `Select all ${CORE_BUILD_SLOTS_COUNT} core components to classify build tier (${selectedCoreSlots}/${CORE_BUILD_SLOTS_COUNT} filled).`,
     };
   }
 
-  if (combinedMsrpCents < 160_000n) {
+  if (combinedMsrp < 1600) {
     return {
       isFinished: true,
       selectedCoreSlots,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
-      combinedMsrpCents,
+      combinedMsrp,
       tier: 'Budget',
       description: 'Value-focused configuration prioritizing efficiency and price-to-performance.',
     };
   }
-  if (combinedMsrpCents < 240_000n) {
+  if (combinedMsrp < 2400) {
     return {
       isFinished: true,
       selectedCoreSlots,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
-      combinedMsrpCents,
+      combinedMsrp,
       tier: 'Mid-Range',
       description: 'Balanced 1440p high-refresh performance rig with clear upgrade headroom.',
     };
   }
-  if (combinedMsrpCents < 350_000n) {
+  if (combinedMsrp < 3500) {
     return {
       isFinished: true,
       selectedCoreSlots,
       totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
-      combinedMsrpCents,
+      combinedMsrp,
       tier: 'Enthusiast',
       description: 'High-throughput 4K gaming and creator workstation silicon.',
     };
@@ -244,7 +241,7 @@ export function classifyBuildTier(
     isFinished: true,
     selectedCoreSlots,
     totalCoreSlots: CORE_BUILD_SLOTS_COUNT,
-    combinedMsrpCents,
+    combinedMsrp,
     tier: 'Extreme',
     description: 'No-compromise flagship halo configuration at the top of the performance stack.',
   };
@@ -531,13 +528,13 @@ export function analyzePcBuild(
     (p): p is HardwareProduct => Boolean(p)
   );
 
-  const totalPriceCents = selectedParts.reduce(
-    (sum, part) => sum + getBestOffer(part).totalPriceCents,
-    0n
+  const totalPrice = selectedParts.reduce(
+    (sum, part) => sum + getBestOffer(part).totalPrice,
+    0
   );
-  const combinedMsrpCents = selectedParts.reduce((sum, part) => sum + part.msrpCents, 0n);
-  const tierInfo = classifyBuildTier(combinedMsrpCents, selectedParts.length);
-  const marketCostTier = classifyMarketCostTier(totalPriceCents, selectedParts.length);
+  const combinedMsrp = selectedParts.reduce((sum, part) => sum + part.msrp, 0);
+  const tierInfo = classifyBuildTier(combinedMsrp, selectedParts.length);
+  const marketCostTier = classifyMarketCostTier(totalPrice, selectedParts.length);
   const powerEstimate = calculatePowerEstimate(selection, catalogue, overclockDeltas);
 
   const estimatedWatts = powerEstimate.totalEstimatedWatts;
@@ -730,8 +727,8 @@ export function analyzePcBuild(
     estimatedWatts,
     recommendedPsuWatts,
     selectedPsuWatts,
-    totalPriceCents,
-    combinedMsrpCents,
+    totalPrice,
+    combinedMsrp,
     tierInfo,
     marketCostTier,
     compatibilityScore,
@@ -800,7 +797,7 @@ export function evaluateUpgradePath(
 
   return {
     wattageDelta,
-    priceCostCents: getBestOffer(targetPart).totalPriceCents,
+    priceCost: getBestOffer(targetPart).totalPrice,
     requiresNewMotherboard,
     requiresNewPsu,
     requiresNewCase,

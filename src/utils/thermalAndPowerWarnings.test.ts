@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { calculatePowerEstimate } from './compatibility.ts';
-import { evaluateBuildPowerAgainstPsu, evaluatePsu85Threshold, evaluateThermalWarningSystem, PSU_SAFE_UTILIZATION_THRESHOLD_PCT } from './thermalAndPowerWarnings.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import { calculatePowerEstimate } from './compatibility';
+import {
+  evaluateBuildPowerAgainstPsu,
+  evaluatePsu85Threshold,
+  evaluateThermalWarningSystem,
+  PSU_SAFE_UTILIZATION_THRESHOLD_PCT,
+} from './thermalAndPowerWarnings';
 
 test('evaluateThermalWarningSystem reports optimal thermal headroom for flagship build with 360mm AIO and North XL mesh case', () => {
   const flagshipBuild = {

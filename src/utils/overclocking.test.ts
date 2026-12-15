@@ -1,7 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { calculateOverclockTelemetry, getOverclockPreset, isOverclockableProduct } from './overclocking.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import {
+  calculateOverclockTelemetry,
+  getOverclockPreset,
+  isOverclockableProduct,
+} from './overclocking';
 
 describe('overclocking engine', () => {
   const cpu = INITIAL_CATALOGUE.find((p) => p.id === 'cpu-ryzen-9-9950x3d')!;

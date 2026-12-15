@@ -1,5 +1,10 @@
-import type { HardwareProduct, PcBuildSelection } from '../types/hardware.ts';
-import { analyzePcBuild, getSpecValue, type OverclockPowerDeltas, validateComponentClearance } from './compatibility.ts';
+import { HardwareProduct, PcBuildSelection } from '../types/hardware';
+import {
+  analyzePcBuild,
+  getSpecValue,
+  OverclockPowerDeltas,
+  validateComponentClearance,
+} from './compatibility';
 
 export interface PowerStepPoint {
   stepIndex: number;

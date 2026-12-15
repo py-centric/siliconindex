@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import type { PcBuildSelection } from '../types/hardware.ts';
-import { calculateBuildHealth, estimatePsuConversionEfficiencyPct } from './buildHealth.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import type { PcBuildSelection } from '../types/hardware';
+import {
+  calculateBuildHealth,
+  estimatePsuConversionEfficiencyPct,
+} from './buildHealth';
 
 const FLAGSHIP_BUILD: PcBuildSelection = {
   name: 'AM5 4K Flagship',

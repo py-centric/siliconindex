@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { analyzePcBuild, calculatePowerEstimate, classifyMarketCostTier, evaluateUpgradePath } from './compatibility.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import {
+  analyzePcBuild,
+  calculatePowerEstimate,
+  classifyMarketCostTier,
+  evaluateUpgradePath,
+} from './compatibility';
 
 test('analyzePcBuild passes a matched AM5 flagship build with 100/100 compatibility score', () => {
   const result = analyzePcBuild(
@@ -25,25 +30,25 @@ test('analyzePcBuild passes a matched AM5 flagship build with 100/100 compatibil
 });
 
 test('classifyMarketCostTier dynamically classifies Entry, Mid-range, High-end, and Extreme tiers', () => {
-  assert.equal(classifyMarketCostTier(0n, 0).tier, 'Unconfigured');
-  assert.equal(classifyMarketCostTier(0n, 0).progressPct, 0);
+  assert.equal(classifyMarketCostTier(0, 0).tier, 'Unconfigured');
+  assert.equal(classifyMarketCostTier(0, 0).progressPct, 0);
 
-  const entry = classifyMarketCostTier(85_000n, 2);
+  const entry = classifyMarketCostTier(850, 2);
   assert.equal(entry.tier, 'Entry');
   assert.ok(entry.progressPct > 0 && entry.progressPct < 25);
   assert.equal(entry.nextTier, 'Mid-range');
 
-  const mid = classifyMarketCostTier(175_000n, 6);
+  const mid = classifyMarketCostTier(1750, 6);
   assert.equal(mid.tier, 'Mid-range');
   assert.ok(mid.progressPct >= 25 && mid.progressPct < 50);
   assert.equal(mid.nextTier, 'High-end');
 
-  const high = classifyMarketCostTier(255_000n, 6);
+  const high = classifyMarketCostTier(2550, 6);
   assert.equal(high.tier, 'High-end');
   assert.ok(high.progressPct >= 50 && high.progressPct < 75);
   assert.equal(high.nextTier, 'Extreme');
 
-  const extreme = classifyMarketCostTier(360_000n, 6);
+  const extreme = classifyMarketCostTier(3600, 6);
   assert.equal(extreme.tier, 'Extreme');
   assert.ok(extreme.progressPct >= 75 && extreme.progressPct <= 100);
   assert.equal(extreme.nextTier, null);

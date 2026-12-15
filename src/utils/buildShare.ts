@@ -3,8 +3,8 @@ import type {
   HardwareProduct,
   PcBuildSelection,
   RegionCode,
-} from '../types/hardware.ts';
-import { isValidRegionCode } from './regions.ts';
+} from '../types/hardware';
+import { isValidRegionCode } from './regions';
 
 const SLOT_PARAM_MAP: Array<{
   param: string;

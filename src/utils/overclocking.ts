@@ -1,4 +1,4 @@
-import type { HardwareProduct } from '../types/hardware.ts';
+import type { HardwareProduct } from '../types/hardware';
 
 export type OverclockPresetId = 'eco' | 'stock' | 'performance' | 'extreme';
 

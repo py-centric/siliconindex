@@ -4,35 +4,32 @@ import {
   convertRegionToUsd,
   convertUsdToRegion,
   formatRegionalCurrency,
-  formatZarCents,
   getRegionConfig,
   isValidRegionCode,
   localizeRetailerName,
   localizeRetailerOffer,
-} from './regions.ts';
+} from './regions';
 
-test('South Africa (ZA) region converts USD cents to realistic ZAR cents with VAT/import estimate', () => {
+test('South Africa (ZA) region converts USD to realistic ZAR prices with VAT/import estimate', () => {
   const za = getRegionConfig('ZA');
   assert.equal(za.currencyCode, 'ZAR');
   assert.equal(za.currencySymbol, 'R');
 
-  const zarCents = convertUsdToRegion(100_000n, 'ZA');
-  assert.ok(zarCents > 2_000_000n && zarCents < 2_500_000n);
-  assert.equal(zarCents % 1_000n, 0n);
+  const zarPrice = convertUsdToRegion(1000, 'ZA');
+  assert.ok(zarPrice > 20000 && zarPrice < 25000);
+  assert.equal(zarPrice % 10, 0);
 
-  const formatted = formatRegionalCurrency(100_000n, 'ZA');
+  const formatted = formatRegionalCurrency(1000, 'ZA');
   assert.ok(formatted.startsWith('R '));
   assert.ok(formatted.includes(','));
-  assert.equal(formatZarCents(2_201_050n), 'R 22 010.50');
 });
 
-test('convertRegionToUsd round-trips local target cents accurately', () => {
-  const localZaCents = convertUsdToRegion(65_000n, 'ZA');
-  const backToUsdCents = convertRegionToUsd(localZaCents, 'ZA');
-  const diff = backToUsdCents >= 65_000n ? backToUsdCents - 65_000n : 65_000n - backToUsdCents;
-  assert.ok(diff <= 200n);
+test('convertRegionToUsd round-trips local target prices accurately', () => {
+  const localZa = convertUsdToRegion(650, 'ZA');
+  const backToUsd = convertRegionToUsd(localZa, 'ZA');
+  assert.ok(Math.abs(backToUsd - 650) <= 2);
 
-  assert.equal(convertRegionToUsd(65_000n, 'US'), 65_000n);
+  assert.equal(convertRegionToUsd(650, 'US'), 650);
 });
 
 test('South Africa localizes US retailers to South African hardware retailers', () => {
@@ -45,8 +42,8 @@ test('South Africa localizes US retailers to South African hardware retailers', 
   const localized = localizeRetailerOffer(
     {
       retailer: 'Micro Center',
-      priceCents: 61_900n,
-      shippingCents: 0n,
+      price: 619,
+      shipping: 0,
       inStock: true,
       url: 'https://www.microcenter.com',
       updatedAt: '2026-12-05T11:20:00Z',

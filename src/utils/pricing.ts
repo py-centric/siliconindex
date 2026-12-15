@@ -4,24 +4,24 @@ import type {
   PriceHistoryPoint,
   RegionCode,
   RetailerOffer,
-} from '../types/hardware.ts';
-import { formatRegionalCurrency } from './regions.ts';
+} from '../types/hardware';
+import { formatRegionalCurrency } from './regions';
 
 export interface BestOfferSummary {
   retailer: string;
-  priceCents: bigint;
-  shippingCents: bigint;
-  totalPriceCents: bigint;
+  price: number;
+  shipping: number;
+  totalPrice: number;
   inStock: boolean;
-  msrpDeltaCents: bigint;
+  msrpDelta: number;
   msrpDeltaPct: number;
 }
 
 export interface PriceTrendSummary {
-  lowestPriceCents: bigint;
-  highestPriceCents: bigint;
-  averagePriceCents: bigint;
-  currentPriceCents: bigint;
+  lowestPrice: number;
+  highestPrice: number;
+  averagePrice: number;
+  currentPrice: number;
   changePct: number;
   allTimeLowDate: string;
   isAtAllTimeLow: boolean;
@@ -30,18 +30,14 @@ export interface PriceTrendSummary {
 export interface EvaluatedAlert {
   alert: PriceAlert;
   product: HardwareProduct;
-  currentBestCents: bigint;
+  currentBest: number;
   bestRetailer: string;
-  deltaFromTargetCents: bigint; // negative or 0n means target hit
+  deltaFromTarget: number; // negative or 0 means target hit
   isTriggered: boolean;
 }
 
-export function getOfferTotal(offer: RetailerOffer): bigint {
-  return offer.priceCents + offer.shippingCents;
-}
-
-function compareBigIntAsc(a: bigint, b: bigint): number {
-  return a < b ? -1 : a > b ? 1 : 0;
+export function getOfferTotal(offer: RetailerOffer): number {
+  return offer.price + offer.shipping;
 }
 
 export function getBestOffer(product: HardwareProduct): BestOfferSummary {
@@ -50,30 +46,27 @@ export function getBestOffer(product: HardwareProduct): BestOfferSummary {
   if (pool.length === 0) {
     return {
       retailer: 'MSRP',
-      priceCents: product.msrpCents,
-      shippingCents: 0n,
-      totalPriceCents: product.msrpCents,
+      price: product.msrp,
+      shipping: 0,
+      totalPrice: product.msrp,
       inStock: false,
-      msrpDeltaCents: 0n,
+      msrpDelta: 0,
       msrpDeltaPct: 0,
     };
   }
 
-  const best = [...pool].sort((a, b) => compareBigIntAsc(getOfferTotal(a), getOfferTotal(b)))[0];
-  const totalPriceCents = getOfferTotal(best);
-  const msrpDeltaCents = totalPriceCents - product.msrpCents;
-  const msrpDeltaPct =
-    product.msrpCents > 0n
-      ? Math.round((Number(msrpDeltaCents) / Number(product.msrpCents)) * 1000) / 10
-      : 0;
+  const best = [...pool].sort((a, b) => getOfferTotal(a) - getOfferTotal(b))[0];
+  const totalPrice = getOfferTotal(best);
+  const msrpDelta = totalPrice - product.msrp;
+  const msrpDeltaPct = product.msrp > 0 ? Math.round((msrpDelta / product.msrp) * 1000) / 10 : 0;
 
   return {
     retailer: best.retailer,
-    priceCents: best.priceCents,
-    shippingCents: best.shippingCents,
-    totalPriceCents,
+    price: best.price,
+    shipping: best.shipping,
+    totalPrice,
     inStock: best.inStock,
-    msrpDeltaCents,
+    msrpDelta,
     msrpDeltaPct,
   };
 }
@@ -98,10 +91,10 @@ export function filterHistoryByRange(
 export function analyzePriceTrend(history: PriceHistoryPoint[]): PriceTrendSummary {
   if (history.length === 0) {
     return {
-      lowestPriceCents: 0n,
-      highestPriceCents: 0n,
-      averagePriceCents: 0n,
-      currentPriceCents: 0n,
+      lowestPrice: 0,
+      highestPrice: 0,
+      averagePrice: 0,
+      currentPrice: 0,
       changePct: 0,
       allTimeLowDate: '',
       isAtAllTimeLow: false,
@@ -110,31 +103,26 @@ export function analyzePriceTrend(history: PriceHistoryPoint[]): PriceTrendSumma
 
   let lowest = history[0];
   let highest = history[0];
-  let sumCents = 0n;
+  let sum = 0;
 
   for (const pt of history) {
-    sumCents += pt.priceCents;
-    if (pt.priceCents <= lowest.priceCents) lowest = pt;
-    if (pt.priceCents > highest.priceCents) highest = pt;
+    sum += pt.price;
+    if (pt.price <= lowest.price) lowest = pt;
+    if (pt.price > highest.price) highest = pt;
   }
 
-  const count = BigInt(history.length);
-  const averagePriceCents = (sumCents + count / 2n) / count;
-  const first = history[0].priceCents;
-  const current = history[history.length - 1].priceCents;
-  const changePct =
-    first > 0n
-      ? Math.round(((Number(current - first)) / Number(first)) * 1000) / 10
-      : 0;
+  const first = history[0].price;
+  const current = history[history.length - 1].price;
+  const changePct = first > 0 ? Math.round(((current - first) / first) * 1000) / 10 : 0;
 
   return {
-    lowestPriceCents: lowest.priceCents,
-    highestPriceCents: highest.priceCents,
-    averagePriceCents,
-    currentPriceCents: current,
+    lowestPrice: lowest.price,
+    highestPrice: highest.price,
+    averagePrice: Math.round(sum / history.length),
+    currentPrice: current,
     changePct,
     allTimeLowDate: lowest.date,
-    isAtAllTimeLow: current <= lowest.priceCents,
+    isAtAllTimeLow: current <= lowest.price,
   };
 }
 
@@ -149,30 +137,30 @@ export function evaluatePriceAlerts(
     const product = byId.get(alert.productId);
     if (!product) continue;
     const best = getBestOffer(product);
-    const deltaFromTargetCents = best.totalPriceCents - alert.targetPriceCents;
-    const isTriggered = alert.active && best.totalPriceCents <= alert.targetPriceCents;
+    const deltaFromTarget = best.totalPrice - alert.targetPrice;
+    const isTriggered = alert.active && best.totalPrice <= alert.targetPrice;
     result.push({
       alert,
       product,
-      currentBestCents: best.totalPriceCents,
+      currentBest: best.totalPrice,
       bestRetailer: best.retailer,
-      deltaFromTargetCents,
+      deltaFromTarget,
       isTriggered,
     });
   }
 
   return result.sort((a, b) => {
     if (a.isTriggered !== b.isTriggered) return a.isTriggered ? -1 : 1;
-    return compareBigIntAsc(a.deltaFromTargetCents, b.deltaFromTargetCents);
+    return a.deltaFromTarget - b.deltaFromTarget;
   });
 }
 
 export interface MarketStatistics {
-  allTimeLowCents: bigint;
+  allTimeLow: number;
   allTimeLowDate: string;
   allTimeLowRetailer: string;
-  allTimeHighCents: bigint;
-  thirtyDayAverageCents: bigint;
+  allTimeHigh: number;
+  thirtyDayAverage: number;
   thirtyDayDeltaPct: number;
   volatilityIndex: number;
   volatilityLabel: 'Low' | 'Moderate' | 'High';
@@ -181,16 +169,16 @@ export interface MarketStatistics {
 
 export function computeMarketStatistics(
   history: PriceHistoryPoint[],
-  currentBestPriceCents?: bigint
+  currentBestPrice?: number
 ): MarketStatistics {
   if (history.length === 0) {
-    const fallback = currentBestPriceCents ?? 0n;
+    const fallback = currentBestPrice ?? 0;
     return {
-      allTimeLowCents: fallback,
+      allTimeLow: fallback,
       allTimeLowDate: '',
       allTimeLowRetailer: '',
-      allTimeHighCents: fallback,
-      thirtyDayAverageCents: fallback,
+      allTimeHigh: fallback,
+      thirtyDayAverage: fallback,
       thirtyDayDeltaPct: 0,
       volatilityIndex: 0,
       volatilityLabel: 'Low',
@@ -200,59 +188,53 @@ export function computeMarketStatistics(
 
   let lowest = history[0];
   let highest = history[0];
-  let sumCents = 0n;
+  let sum = 0;
 
   for (const pt of history) {
-    sumCents += pt.priceCents;
-    if (pt.priceCents <= lowest.priceCents) lowest = pt;
-    if (pt.priceCents > highest.priceCents) highest = pt;
+    sum += pt.price;
+    if (pt.price <= lowest.price) lowest = pt;
+    if (pt.price > highest.price) highest = pt;
   }
 
-  const latestPriceCents = currentBestPriceCents ?? history[history.length - 1].priceCents;
-  const allTimeLowCents = lowest.priceCents < latestPriceCents ? lowest.priceCents : latestPriceCents;
-  const allTimeHighCents = highest.priceCents > latestPriceCents ? highest.priceCents : latestPriceCents;
-  const allTimeLowDate =
-    latestPriceCents < lowest.priceCents ? history[history.length - 1].date : lowest.date;
+  const latestPrice = currentBestPrice ?? history[history.length - 1].price;
+  const allTimeLow = Math.min(lowest.price, latestPrice);
+  const allTimeHigh = Math.max(highest.price, latestPrice);
+  const allTimeLowDate = latestPrice < lowest.price ? history[history.length - 1].date : lowest.date;
   const allTimeLowRetailer =
-    latestPriceCents < lowest.priceCents ? history[history.length - 1].retailer : lowest.retailer;
+    latestPrice < lowest.price ? history[history.length - 1].retailer : lowest.retailer;
 
   const recent30d = filterHistoryByRange(history, '30D');
-  const recentLen = BigInt(Math.max(recent30d.length, 1));
-  const recentSum = recent30d.reduce((acc, pt) => acc + pt.priceCents, 0n);
-  const thirtyDayAverageCents = (recentSum + recentLen / 2n) / recentLen;
+  const thirtyDayAverage = Math.round(
+    recent30d.reduce((acc, pt) => acc + pt.price, 0) / Math.max(recent30d.length, 1)
+  );
   const thirtyDayDeltaPct =
-    thirtyDayAverageCents > 0n
-      ? Math.round(
-          ((Number(latestPriceCents - thirtyDayAverageCents)) / Number(thirtyDayAverageCents)) *
-            1000
-        ) / 10
+    thirtyDayAverage > 0
+      ? Math.round(((latestPrice - thirtyDayAverage) / thirtyDayAverage) * 1000) / 10
       : 0;
 
-  const meanCents = Number(sumCents) / history.length;
+  const mean = sum / history.length;
   const variance =
-    history.reduce((acc, pt) => acc + (Number(pt.priceCents) - meanCents) ** 2, 0) /
-    history.length;
+    history.reduce((acc, pt) => acc + (pt.price - mean) ** 2, 0) / history.length;
   const stdDev = Math.sqrt(variance);
-  const cvPct = meanCents > 0 ? (stdDev / meanCents) * 100 : 0;
-  const spreadPct =
-    meanCents > 0 ? (Number(allTimeHighCents - allTimeLowCents) / meanCents) * 100 : 0;
+  const cvPct = mean > 0 ? (stdDev / mean) * 100 : 0;
+  const spreadPct = mean > 0 ? ((allTimeHigh - allTimeLow) / mean) * 100 : 0;
   const volatilityIndex = Math.round(Math.min(100, cvPct * 4.5 + spreadPct * 1.4));
   const volatilityLabel: MarketStatistics['volatilityLabel'] =
     volatilityIndex < 20 ? 'Low' : volatilityIndex < 45 ? 'Moderate' : 'High';
 
   return {
-    allTimeLowCents,
+    allTimeLow,
     allTimeLowDate,
     allTimeLowRetailer,
-    allTimeHighCents,
-    thirtyDayAverageCents,
+    allTimeHigh,
+    thirtyDayAverage,
     thirtyDayDeltaPct,
     volatilityIndex,
     volatilityLabel,
-    isAtAllTimeLow: latestPriceCents <= allTimeLowCents,
+    isAtAllTimeLow: latestPrice <= allTimeLow,
   };
 }
 
-export function formatCurrency(amountCents: bigint, region: RegionCode = 'US'): string {
-  return formatRegionalCurrency(amountCents, region);
+export function formatCurrency(amount: number, region: RegionCode = 'US'): string {
+  return formatRegionalCurrency(amount, region);
 }

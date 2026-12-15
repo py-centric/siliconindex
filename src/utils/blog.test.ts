@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estimateReadTimeMinutes, extractPlainExcerpt, filterAndSortBlogPosts, generateBuildMarkdownSnippet, INITIAL_BLOG_POSTS, parseBlogParagraphs, parseInlineMarkdown, parseMarkdownBlocks, validateBlogPostInput } from './blog.ts';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { resolveStoreBrand } from './storeBranding.ts';
+import {
+  estimateReadTimeMinutes,
+  extractPlainExcerpt,
+  filterAndSortBlogPosts,
+  generateBuildMarkdownSnippet,
+  INITIAL_BLOG_POSTS,
+  parseBlogParagraphs,
+  parseInlineMarkdown,
+  parseMarkdownBlocks,
+  validateBlogPostInput,
+} from './blog';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import { resolveStoreBrand } from './storeBranding';
 
 test('resolveStoreBrand identifies major US, South African, UK, EU, AU, and custom stores', () => {
   assert.equal(resolveStoreBrand('Micro Center').key, 'micro-center');

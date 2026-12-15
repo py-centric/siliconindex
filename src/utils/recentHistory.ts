@@ -1,4 +1,4 @@
-import type { HardwareProduct } from '../types/hardware.ts';
+import type { HardwareProduct } from '../types/hardware';
 
 export const MAX_RECENT_ITEMS = 5;
 

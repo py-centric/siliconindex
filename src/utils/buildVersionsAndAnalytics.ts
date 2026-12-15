@@ -3,10 +3,10 @@ import type {
   HardwareProduct,
   PcBuildSelection,
   RegionCode,
-} from '../types/hardware.ts';
-import { analyzePcBuild, type OverclockPowerDeltas } from './compatibility.ts';
-import { getBestOffer } from './pricing.ts';
-import { convertUsdToRegion, localizeRetailerName } from './regions.ts';
+} from '../types/hardware';
+import { analyzePcBuild, type OverclockPowerDeltas } from './compatibility';
+import { getBestOffer } from './pricing';
+import { convertUsdToRegion, localizeRetailerName } from './regions';
 
 // =============================================================================
 // 1. Build Versions Management & Iteration Comparison Engine
@@ -33,15 +33,15 @@ export interface BuildVersionSlotChange {
   slotLabel: string;
   fromName: string;
   toName: string;
-  priceDeltaCents: bigint;
+  priceDeltaUsd: number;
 }
 
 export interface BuildVersionComparison {
   baseVersionId: string;
   targetVersionId: string;
-  basePriceCents: bigint;
-  targetPriceCents: bigint;
-  priceDeltaCents: bigint;
+  basePriceUsd: number;
+  targetPriceUsd: number;
+  priceDeltaUsd: number;
   baseWatts: number;
   targetWatts: number;
   wattageDelta: number;
@@ -75,7 +75,7 @@ export function createDefaultBuildVersions(): BuildVersionEntry[] {
       notes: 'Initial 8-core X3D gaming draft with 5080 TUF & 1200W PSU headroom.',
       updatedAt: '2026-12-03T18:00:00Z',
       build: {
-        name: 'AM5 Rig -- Draft 1',
+        name: 'AM5 Rig - Draft 1',
         cpuId: 'cpu-ryzen-7-9800x3d',
         motherboardId: 'mb-msi-x870e-tomahawk',
         gpuId: 'gpu-rtx-5080-tuf',
@@ -181,22 +181,21 @@ export function compareBuildVersions(
 
     const basePart = basePartId ? byId.get(basePartId) : undefined;
     const targetPart = targetPartId ? byId.get(targetPartId) : undefined;
-    const basePriceCents = basePart ? getBestOffer(basePart).totalPriceCents : 0n;
-    const targetPriceCents = targetPart ? getBestOffer(targetPart).totalPriceCents : 0n;
+    const basePrice = basePart ? getBestOffer(basePart).totalPrice : 0;
+    const targetPrice = targetPart ? getBestOffer(targetPart).totalPrice : 0;
 
     changedSlots.push({
       slot: slot.type,
       slotLabel: slot.shortLabel,
       fromName: basePart?.name ?? 'Empty Slot',
       toName: targetPart?.name ?? 'Empty Slot',
-      priceDeltaCents: targetPriceCents - basePriceCents,
+      priceDeltaUsd: targetPrice - basePrice,
     });
   }
 
-  const priceDeltaCents = targetAnalysis.totalPriceCents - baseAnalysis.totalPriceCents;
+  const priceDeltaUsd = targetAnalysis.totalPrice - baseAnalysis.totalPrice;
   const wattageDelta = targetAnalysis.estimatedWatts - baseAnalysis.estimatedWatts;
   const perfIndexDelta = targetPerfIndex - basePerfIndex;
-  const absDeltaWhole = ((priceDeltaCents < 0n ? -priceDeltaCents : priceDeltaCents) / 100n).toString();
 
   const summary =
     changedSlots.length === 0
@@ -205,16 +204,16 @@ export function compareBuildVersions(
           changedSlots.length === 1 ? '' : 's'
         } (${changedSlots.map((c) => c.slotLabel).join(', ')}) vs ${
           baseVersion.versionLabel
-        }: ${priceDeltaCents >= 0n ? `+$${absDeltaWhole}` : `-$${absDeltaWhole}`} cost, ${
+        }: ${priceDeltaUsd >= 0 ? `+$${priceDeltaUsd}` : `-$${Math.abs(priceDeltaUsd)}`} cost, ${
           perfIndexDelta >= 0 ? `+${perfIndexDelta}` : perfIndexDelta
         } perf index.`;
 
   return {
     baseVersionId: baseVersion.id,
     targetVersionId: targetVersion.id,
-    basePriceCents: baseAnalysis.totalPriceCents,
-    targetPriceCents: targetAnalysis.totalPriceCents,
-    priceDeltaCents,
+    basePriceUsd: baseAnalysis.totalPrice,
+    targetPriceUsd: targetAnalysis.totalPrice,
+    priceDeltaUsd,
     baseWatts: baseAnalysis.estimatedWatts,
     targetWatts: targetAnalysis.estimatedWatts,
     wattageDelta,
@@ -238,9 +237,9 @@ export interface ComponentPerfPriceBarDatum {
   componentName: string;
   shortName: string;
   brand: string;
-  priceCents: bigint;
-  priceLocalCents: bigint;
-  msrpCents: bigint;
+  priceUsd: number;
+  priceLocal: number;
+  msrpUsd: number;
   baselineScore: number; // 0-1000
   perfPer100Usd: number; // baselineScore / (priceUsd / 100)
   valueEfficiencyScore: number; // Normalized 0-100 category-aware perf-to-price score
@@ -256,19 +255,21 @@ export interface BuildAnalyticsReport {
   averagePerfPer100Usd: number;
   bestValueComponent: ComponentPerfPriceBarDatum | null;
   highestSpendComponent: ComponentPerfPriceBarDatum | null;
-  totalPriceCents: bigint;
+  totalPriceUsd: number;
   totalBaselinePoints: number;
   summary: string;
 }
 
-const CATEGORY_EXPECTED_PRICE_CENTS: Record<ComponentType, bigint> = {
-  cpu: 52_000n,
-  gpu: 120_000n,
-  motherboard: 28_000n,
-  ram: 21_000n,
-  psu: 22_000n,
-  case: 17_000n,
-  storage: 16_000n,
+// Category-specific reference price baselines so a $1,996 Halo GPU and a $152 Case
+// can be compared both on raw index-per-$100 AND normalized category value efficiency (0-100).
+const CATEGORY_EXPECTED_PRICE_USD: Record<ComponentType, number> = {
+  cpu: 520,
+  gpu: 1200,
+  motherboard: 280,
+  ram: 210,
+  psu: 220,
+  case: 170,
+  storage: 160,
 };
 
 function shortenComponentName(name: string): string {
@@ -307,15 +308,15 @@ export function calculateBuildAnalytics(
       averagePerfPer100Usd: 0,
       bestValueComponent: null,
       highestSpendComponent: null,
-      totalPriceCents: 0n,
+      totalPriceUsd: 0,
       totalBaselinePoints: 0,
       summary: 'Select components in your build to analyze performance-to-price ratios.',
     };
   }
 
-  const totalPriceCents = resolvedSlots.reduce(
-    (sum, item) => sum + getBestOffer(item.product).totalPriceCents,
-    0n
+  const totalPriceUsd = resolvedSlots.reduce(
+    (sum, item) => sum + getBestOffer(item.product).totalPrice,
+    0
   );
   const totalBaselinePoints = resolvedSlots.reduce(
     (sum, item) => sum + item.product.baselineScore,
@@ -324,17 +325,16 @@ export function calculateBuildAnalytics(
 
   const bars: ComponentPerfPriceBarDatum[] = resolvedSlots.map(({ slot, product }) => {
     const best = getBestOffer(product);
-    const priceCents = best.totalPriceCents > 100n ? best.totalPriceCents : 100n;
-    const priceUsd = Number(priceCents) / 100;
-    const priceLocalCents = convertUsdToRegion(priceCents, region);
+    const priceUsd = Math.max(1, best.totalPrice);
+    const priceLocal = convertUsdToRegion(priceUsd, region);
     const perfPer100Usd = Number(((product.baselineScore / priceUsd) * 100).toFixed(1));
 
-    const expectedCatPriceCents = CATEGORY_EXPECTED_PRICE_CENTS[slot.type] ?? 30_000n;
-    const priceRatio = Number(expectedCatPriceCents) / Number(priceCents);
+    // Category-normalized value efficiency score (0-100):
+    // Combines benchmark index (0-1000), price vs category reference, and discount vs MSRP
+    const expectedCatPrice = CATEGORY_EXPECTED_PRICE_USD[slot.type] ?? 300;
+    const priceRatio = expectedCatPrice / priceUsd;
     const msrpDiscountBonus =
-      product.msrpCents > priceCents
-        ? (Number(product.msrpCents - priceCents) / Number(product.msrpCents)) * 35
-        : 0;
+      product.msrp > priceUsd ? ((product.msrp - priceUsd) / product.msrp) * 35 : 0;
     const rawValueEfficiency =
       (product.baselineScore / 10) * 0.58 +
       Math.min(1.6, Math.pow(priceRatio, 0.45)) * 28 +
@@ -346,9 +346,7 @@ export function calculateBuildAnalytics(
     );
 
     const budgetSharePct =
-      totalPriceCents > 0n
-        ? Number(((Number(priceCents) / Number(totalPriceCents)) * 100).toFixed(1))
-        : 0;
+      totalPriceUsd > 0 ? Number(((priceUsd / totalPriceUsd) * 100).toFixed(1)) : 0;
     const perfContributionPct =
       totalBaselinePoints > 0
         ? Number(((product.baselineScore / totalBaselinePoints) * 100).toFixed(1))
@@ -359,7 +357,7 @@ export function calculateBuildAnalytics(
       valueRating = 'Exceptional Value';
     } else if (valueEfficiencyScore >= 78) {
       valueRating = 'Strong Ratio';
-    } else if (priceCents >= 140_000n) {
+    } else if (priceUsd >= 1400) {
       valueRating = 'Halo Premium';
     }
 
@@ -371,9 +369,9 @@ export function calculateBuildAnalytics(
       componentName: product.name,
       shortName: shortenComponentName(product.name),
       brand: product.brand,
-      priceCents,
-      priceLocalCents,
-      msrpCents: product.msrpCents,
+      priceUsd,
+      priceLocal,
+      msrpUsd: product.msrp,
       baselineScore: product.baselineScore,
       perfPer100Usd,
       valueEfficiencyScore,
@@ -395,8 +393,8 @@ export function calculateBuildAnalytics(
     (a, b) => b.valueEfficiencyScore - a.valueEfficiencyScore
   )[0] ?? null;
 
-  const highestSpendComponent = [...bars].sort((a, b) =>
-    a.priceCents > b.priceCents ? -1 : a.priceCents < b.priceCents ? 1 : 0
+  const highestSpendComponent = [...bars].sort(
+    (a, b) => b.priceUsd - a.priceUsd
   )[0] ?? null;
 
   const summary =
@@ -410,7 +408,7 @@ export function calculateBuildAnalytics(
     averagePerfPer100Usd,
     bestValueComponent,
     highestSpendComponent,
-    totalPriceCents,
+    totalPriceUsd,
     totalBaselinePoints,
     summary,
   };

@@ -1,8 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE, INITIAL_BENCHMARKS } from '../data/catalogue.ts';
-import { validateComponentClearance, parseGpuSlotThickness, parseCaseMaxSlotThickness, parseCaseRadiatorGpuLimitMm, parseRamModuleHeightMm, analyzePcBuild } from './compatibility.ts';
-import { buildGpuScatterDataset, summarizeGpuEfficiencyLeader, ORDERED_RESOLUTIONS } from './gpuBenchmarks.ts';
+import { INITIAL_CATALOGUE, INITIAL_BENCHMARKS } from '../data/catalogue';
+import {
+  validateComponentClearance,
+  parseGpuSlotThickness,
+  parseCaseMaxSlotThickness,
+  parseCaseRadiatorGpuLimitMm,
+  parseRamModuleHeightMm,
+  analyzePcBuild,
+} from './compatibility';
+import {
+  buildGpuScatterDataset,
+  summarizeGpuEfficiencyLeader,
+  ORDERED_RESOLUTIONS,
+} from './gpuBenchmarks';
 
 test('catalogue specification parsers extract physical dimensions accurately', () => {
   const rtx5090 = INITIAL_CATALOGUE.find((p) => p.id === 'gpu-rtx-5090-fe')!;

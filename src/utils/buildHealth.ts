@@ -1,5 +1,9 @@
-import type { HardwareProduct, PcBuildSelection } from '../types/hardware.ts';
-import { analyzePcBuild, validateComponentClearance, type OverclockPowerDeltas } from './compatibility.ts';
+import type { HardwareProduct, PcBuildSelection } from '../types/hardware';
+import {
+  analyzePcBuild,
+  validateComponentClearance,
+  type OverclockPowerDeltas,
+} from './compatibility';
 
 export type HealthPillarId = 'compatibility' | 'thermalClearance' | 'powerEfficiency';
 

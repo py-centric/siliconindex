@@ -1,5 +1,5 @@
-import type { HardwareProduct } from '../types/hardware.ts';
-import { getBestOffer } from './pricing.ts';
+import type { HardwareProduct } from '../types/hardware';
+import { getBestOffer } from './pricing';
 
 export interface TrendingProductEntry {
   product: HardwareProduct;
@@ -19,7 +19,7 @@ export function getTrendingProducts(
 
   const scored = catalogue.map((product) => {
     const best = getBestOffer(product);
-    const discountPct = best.msrpDeltaCents < 0n ? Math.abs(best.msrpDeltaPct) : 0;
+    const discountPct = best.msrpDelta < 0 ? Math.abs(best.msrpDeltaPct) : 0;
     const recencyBonus = product.releaseQuarter.includes('2026')
       ? 60
       : product.releaseQuarter.includes('2025')
@@ -56,7 +56,7 @@ export function getSimilarProducts(
 ): HardwareProduct[] {
   if (limit <= 0) return [];
 
-  const targetPriceCents = getBestOffer(target).totalPriceCents;
+  const targetPrice = getBestOffer(target).totalPrice;
 
   const candidates = catalogue
     .filter((item) => item.id !== target.id)
@@ -89,13 +89,8 @@ export function getSimilarProducts(
         score += 10;
       }
 
-      const itemPriceCents = getBestOffer(item).totalPriceCents;
-      const diffCents =
-        itemPriceCents >= targetPriceCents
-          ? itemPriceCents - targetPriceCents
-          : targetPriceCents - itemPriceCents;
-      const denom = targetPriceCents > 20_000n ? targetPriceCents : 20_000n;
-      const priceDiffRatio = Number(diffCents) / Number(denom);
+      const itemPrice = getBestOffer(item).totalPrice;
+      const priceDiffRatio = Math.abs(itemPrice - targetPrice) / Math.max(200, targetPrice);
       score += Math.max(0, 24 - Math.round(priceDiffRatio * 24));
 
       return { item, score };

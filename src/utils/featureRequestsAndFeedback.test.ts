@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_FEATURE_REQUESTS, INITIAL_USER_FEEDBACK, validateAndCreateFeatureRequest, validateAndCreateFeedback } from './featureRequestsAndFeedback.ts';
+import {
+  INITIAL_FEATURE_REQUESTS,
+  INITIAL_USER_FEEDBACK,
+  validateAndCreateFeatureRequest,
+  validateAndCreateFeedback,
+} from './featureRequestsAndFeedback';
 
 test('validateAndCreateFeatureRequest validates required fields and creates new feature request', () => {
   assert.ok(INITIAL_FEATURE_REQUESTS.length >= 3);

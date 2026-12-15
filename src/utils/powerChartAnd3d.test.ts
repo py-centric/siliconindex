@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { buildDynamicPowerChartData, build3dRigExplanation } from './powerChartAnd3d.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import {
+  buildDynamicPowerChartData,
+  build3dRigExplanation,
+} from './powerChartAnd3d';
 
 test('buildDynamicPowerChartData tracks cumulative wattage vs PSU capacity as components are added', () => {
   // Partial build: only CPU + PSU selected

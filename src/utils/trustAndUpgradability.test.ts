@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_CATALOGUE } from '../data/catalogue.ts';
-import { evaluateLaptopUpgradability, getBrandTrustProfile, getRetailerTrustProfile } from './trustAndUpgradability.ts';
+import { INITIAL_CATALOGUE } from '../data/catalogue';
+import {
+  evaluateLaptopUpgradability,
+  getBrandTrustProfile,
+  getRetailerTrustProfile,
+} from './trustAndUpgradability';
 
 test('getRetailerTrustProfile resolves US, regional, and OEM direct retailers accurately', () => {
   const microCenter = getRetailerTrustProfile('Micro Center');

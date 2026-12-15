@@ -1,5 +1,5 @@
-import type { HardwareProduct } from '../types/hardware.ts';
-import { resolveStoreBrand, type StoreBrandKey } from './storeBranding.ts';
+import type { HardwareProduct } from '../types/hardware';
+import { resolveStoreBrand, type StoreBrandKey } from './storeBranding';
 
 export type TrustTier = 'platinum' | 'gold' | 'verified';
 
@@ -286,12 +286,12 @@ export function getRetailerTrustProfile(retailerName: string): RetailerTrustProf
 
   // Direct OEM storefronts (Apple Direct, ASUS Direct, NVIDIA Store, Samsung Direct, PlayStation Direct)
   if (
-    (brandMeta.key === 'custom' || (brandMeta.key as string) === 'generic') &&
+    brandMeta.key === 'custom' &&
     (lower.includes('direct') || lower.includes('nvidia') || lower.includes('apple'))
   ) {
     return {
       retailerName: trimmed,
-      storeKey: brandMeta.key,
+      storeKey: 'custom',
       trustIndex: 94,
       ratingOutOf5: 4.8,
       tier: 'platinum',

@@ -3,8 +3,8 @@ import type {
   HardwareWarrantyRecord,
   RegionCode,
   WarrantyStatus,
-} from '../types/hardware.ts';
-import { getRegionConfig } from './regions.ts';
+} from '../types/hardware';
+import { getRegionConfig } from './regions';
 
 export const EXPIRING_SOON_THRESHOLD_DAYS = 60;
 export const URGENT_EXPIRY_ALERT_DAYS = 30;
