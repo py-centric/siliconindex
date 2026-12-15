@@ -1,0 +1,9 @@
+# SiliconIndex Customer Journey Regression Script
+# Validate: webcrawler run crawler/journey_siliconindex.wc --dry-run
+
+goto "http://127.0.0.1:8107/"
+wait for_selector "header", 10000
+verify "[data-testid='calm-mode-toggle']" exists
+verify "[data-testid='open-request-feature-btn']" exists
+extract "h1" as silicon_heading
+print "SiliconIndex journey check completed"

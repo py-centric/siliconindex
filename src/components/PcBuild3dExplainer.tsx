@@ -180,8 +180,7 @@ export const PcBuild3dExplainer: React.FC<PcBuild3dExplainerProps> = ({
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+    container.replaceChildren(renderer.domElement);
 
     // 2. Studio Environment Map (RoomEnvironment via PMREMGenerator)
     const pmremGenerator = new THREE.PMREMGenerator(renderer);

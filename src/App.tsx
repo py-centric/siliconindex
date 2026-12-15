@@ -327,6 +327,9 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    document
+      .querySelector('meta[name="color-scheme"]')
+      ?.setAttribute('content', workspace.theme === 'dark' ? 'dark' : 'light');
   }, [workspace.theme]);
 
   // Persist workspace locally
@@ -1007,13 +1010,13 @@ export default function App() {
   return (
     <div className="liquid-canvas min-h-screen overflow-x-clip text-slate-900 transition-colors dark:text-slate-100">
       {/* Top Bar Contract: strictly 3 zones separated by gap-8 */}
-      <header className="glass-nav sticky top-0 z-40 h-14">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+      <header className="glass-nav sticky top-0 z-40 min-h-14">
+        <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 min-w-0">
           {/* Zone 1: Single text element wordmark */}
           <button
             type="button"
             onClick={() => navigateTab('catalogue')}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 dark:text-slate-50"
+            className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 dark:text-slate-50"
           >
             SiliconIndex
           </button>
@@ -1021,7 +1024,7 @@ export default function App() {
           {/* Zone 2: Concise single-line text nav links (desktop) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-4 lg:gap-6 md:flex"
+            className="hidden items-center gap-3 lg:gap-5 md:flex min-w-0 overflow-x-auto"
           >
             {navItems.map((item) => {
               const isActive = activeTab === item.id && !selectedProductId;
@@ -1061,16 +1064,17 @@ export default function App() {
               type="button"
               data-testid="open-request-feature-btn"
               onClick={() => setFeedbackModalTab('feature')}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-blue-500/60 hover:text-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-blue-400/60 dark:hover:text-blue-300"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/85 px-2.5 lg:px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-blue-500/60 hover:text-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-blue-400/60 dark:hover:text-blue-300"
             >
               <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
-              <span>Request Feature</span>
+              <span className="hidden lg:inline">Request Feature</span>
+              <span className="lg:hidden">Feature</span>
             </button>
             <button
               type="button"
               data-testid="open-provide-feedback-btn"
               onClick={() => setFeedbackModalTab('feedback')}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-blue-500/60 hover:text-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-blue-400/60 dark:hover:text-blue-300"
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-blue-500/60 hover:text-blue-600 whitespace-nowrap shrink-0 dark:border-slate-700/80 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-blue-400/60 dark:hover:text-blue-300"
             >
               <MessageSquarePlus className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               <span>Provide Feedback</span>
@@ -1078,7 +1082,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSyncModalOpen(true)}
-              className="rounded-2xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-transform duration-150 hover:scale-[1.02] hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-blue-600 dark:hover:bg-blue-500"
+              className="rounded-2xl bg-slate-900 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold text-white shadow-xs transition-transform duration-150 hover:scale-[1.02] hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               Cloud Sync
             </button>
